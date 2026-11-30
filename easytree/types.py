@@ -9,6 +9,7 @@ referred to as :code:`builtins.dict` and :code:`builtins.list` here.
 from __future__ import annotations
 
 import builtins
+import copy
 import sys
 from typing import (
     Any,
@@ -22,6 +23,13 @@ from typing import (
 )
 
 import easytree
+
+
+def _is_dunder(key: Any) -> bool:
+    """
+    Returns True if the key is the name of a special method (e.g. :code:`__deepcopy__`)
+    """
+    return isinstance(key, str) and len(key) > 4 and key[:2] == key[-2:] == "__"
 
 
 def cast(value: Any, *, sealed: bool = False, frozen: bool = False) -> Any:
@@ -460,6 +468,24 @@ class list(builtins.list):
         """
         return list(self, frozen=self._frozen, sealed=self._sealed)
 
+    def __copy__(self) -> list:
+        """
+        Support for :code:`copy.copy`
+        """
+        return self.copy()
+
+    def __deepcopy__(self, memo: Any) -> list:
+        """
+        Support for :code:`copy.deepcopy`, which preserves
+        the sealed and frozen states of the list
+        """
+        new = self.__class__()
+        memo[id(self)] = new
+        # bypass the checks of the (possibly frozen) new list
+        builtins.list.extend(new, (copy.deepcopy(item, memo) for item in self))
+        new.__dict__.update(copy.deepcopy(self.__dict__, memo))
+        return new
+
 
 class dict(builtins.dict):
     """
@@ -553,9 +579,15 @@ class dict(builtins.dict):
         to :code:`easytree.dict` which overrode the
         default :code:`__init__`
 
+        Special method names (e.g. :code:`__deepcopy__`) which are not keys of
+        the dict are never turned into :code:`undefined` nodes, such that protocols
+        which look for optional special methods (:code:`copy`, :code:`pickle`...)
+        work as expected.
+
         Raises
         ------
         AttributeError
+            if the key is the name of a special method which does not exist, or
             if the dict is frozen and the key does not exist in the dict, or
             if the dict is sealed and the key does not exist in the dict
         """
@@ -564,6 +596,10 @@ class dict(builtins.dict):
         except KeyError:
             if key in ["_frozen", "_sealed"]:
                 return False  # if subclass overrides the init (see note)
+            if _is_dunder(key):
+                raise AttributeError(
+                    f"'{self.__class__.__name__}' object has no attribute '{key}'"
+                ) from None
             if self._frozen:
                 raise AttributeError(
                     f"frozen easytree.dict has no attribute '{key}'"
@@ -615,11 +651,73 @@ class dict(builtins.dict):
             )
         del self[key]
 
+    def __delitem__(self, key: Any) -> None:
+        """
+        Delete a key and its value
+
+        Raises
+        ------
+        AttributeError
+            if the dict is frozen or sealed
+        KeyError
+            if the key does not exist
+        """
+        if self._frozen:
+            raise AttributeError(
+                f"cannot delete key '{key}' from frozen easytree.dict"
+            )
+        if self._sealed:
+            raise AttributeError(
+                f"cannot delete key '{key}' from sealed easytree.dict"
+            )
+        super().__delitem__(key)
+
+    def clear(self) -> None:
+        """
+        Remove all items from the dict
+
+        Raises
+        ------
+        AttributeError
+            if the dict is frozen or sealed
+        """
+        if self._frozen:
+            raise AttributeError("Cannot clear frozen easytree.dict")
+        if self._sealed:
+            raise AttributeError("Cannot clear sealed easytree.dict")
+        super().clear()
+
     def __reduce__(self) -> Any:
         """
         Pickling
         """
         return self.__class__, (), self.__dict__, None, iter(self.items())
+
+    def __copy__(self) -> dict:
+        """
+        Support for :code:`copy.copy`, which preserves
+        the sealed and frozen states of the dict
+        """
+        new = self.__class__()
+        # bypass the checks of the (possibly frozen) new dict
+        builtins.dict.update(new, self)
+        new.__dict__.update(self.__dict__)
+        return new
+
+    def __deepcopy__(self, memo: Any) -> dict:
+        """
+        Support for :code:`copy.deepcopy`, which preserves
+        the sealed and frozen states of the dict
+        """
+        new = self.__class__()
+        memo[id(self)] = new
+        for key, value in self.items():
+            # bypass the checks of the (possibly frozen) new dict
+            builtins.dict.__setitem__(
+                new, copy.deepcopy(key, memo), copy.deepcopy(value, memo)
+            )
+        new.__dict__.update(copy.deepcopy(self.__dict__, memo))
+        return new
 
     def __setstate__(self, state: Any) -> None:
         """
@@ -689,9 +787,9 @@ class dict(builtins.dict):
                 return default
 
             current = self
-            while len(key) > 0:
+            for item in key:
                 try:
-                    current = current[key.pop(0)]
+                    current = current[item]
                 except (KeyError, IndexError):
                     return default
                 if isinstance(current, undefined):
@@ -934,7 +1032,16 @@ class undefined:
     def __getattr__(self, key: str) -> Any:
         """
         Return a new undefined node (read-only)
+
+        Raises
+        ------
+        AttributeError
+            if the key is the name of a special method
         """
+        if _is_dunder(key):
+            raise AttributeError(
+                f"'{self.__class__.__name__}' object has no attribute '{key}'"
+            )
         return self[key]
 
     def __setitem__(self, key: Any, value: Any) -> None:

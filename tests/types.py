@@ -968,3 +968,141 @@ def test_popping_from_undefined_node_subsequently_cast():
     # pop a value from the node
     value = x.pop("key", None)
     assert value == "value"
+
+
+def test_get_does_not_consume_key():
+    tree = easytree.dict({"friends": [{"name": "Bob"}]})
+    key = ["friends", 0, "name"]
+
+    assert tree.get(key) == "Bob"
+    assert key == ["friends", 0, "name"]
+    assert tree.get(key) == "Bob"
+
+    missing = ["friends", 1, "name"]
+    assert tree.get(missing, "N/A") == "N/A"
+    assert missing == ["friends", 1, "name"]
+
+
+def test_delitem():
+    tree = easytree.dict({"a": 1, "b": 2})
+    del tree["a"]
+    assert tree == {"b": 2}
+    with pytest.raises(KeyError):
+        del tree["a"]
+
+
+@pytest.mark.parametrize("state", [{"frozen": True}, {"sealed": True}])
+def test_delitem_frozen_or_sealed(state):
+    tree = easytree.dict({"a": 1, "b": {"c": 2}}, **state)
+
+    with pytest.raises(AttributeError):
+        del tree["a"]
+    with pytest.raises(AttributeError):
+        del tree.a
+    with pytest.raises(AttributeError):
+        del tree.b["c"]
+    assert tree == {"a": 1, "b": {"c": 2}}
+
+
+@pytest.mark.parametrize("state", [{}, {"frozen": True}, {"sealed": True}])
+def test_clear(state):
+    tree = easytree.dict({"a": 1, "b": 2}, **state)
+
+    if state:
+        with pytest.raises(AttributeError):
+            tree.clear()
+        assert tree == {"a": 1, "b": 2}
+    else:
+        tree.clear()
+        assert tree == {}
+
+
+def test_special_methods_are_not_keys():
+    tree = easytree.dict({"a": 1})
+
+    assert not hasattr(tree, "__array__")
+    assert getattr(tree, "__deepcopy__", None) is not None  # defined method
+    with pytest.raises(AttributeError):
+        tree.__not_a_special_method__
+    with pytest.raises(AttributeError):
+        tree.foo.__not_a_special_method__
+
+    # a key which looks like a special method can still be read and written
+    tree["__x__"] = 1
+    assert tree.__x__ == 1
+
+    # regular missing attributes are still undefined nodes
+    assert isinstance(tree.missing, easytree.types.undefined)
+
+
+@pytest.mark.parametrize("state", [{}, {"frozen": True}, {"sealed": True}])
+def test_copy_module_on_dict(state):
+    import copy
+
+    tree = easytree.dict({"name": "foo", "address": {"city": "NY"}, "n": [1, 2]}, **state)
+
+    shallow = copy.copy(tree)
+    assert shallow == tree and shallow is not tree
+    assert isinstance(shallow, easytree.dict)
+    assert easytree.frozen(shallow) == easytree.frozen(tree)
+    assert easytree.sealed(shallow) == easytree.sealed(tree)
+    assert shallow.address is tree.address
+
+    deep = copy.deepcopy(tree)
+    assert deep == tree and deep is not tree
+    assert isinstance(deep, easytree.dict)
+    assert isinstance(deep.n, easytree.list)
+    assert deep.address is not tree.address
+    assert deep.n is not tree.n
+    assert easytree.frozen(deep) == easytree.frozen(tree)
+    assert easytree.sealed(deep) == easytree.sealed(tree)
+    assert easytree.frozen(deep.address) == easytree.frozen(tree.address)
+    assert easytree.sealed(deep.n) == easytree.sealed(tree.n)
+
+
+@pytest.mark.parametrize("state", [{}, {"frozen": True}, {"sealed": True}])
+def test_copy_module_on_list(state):
+    import copy
+
+    tree = easytree.list([{"a": 1}, [2, 3]], **state)
+
+    shallow = copy.copy(tree)
+    assert shallow == tree and shallow is not tree
+    assert isinstance(shallow, easytree.list)
+    assert easytree.frozen(shallow) == easytree.frozen(tree)
+    assert easytree.sealed(shallow) == easytree.sealed(tree)
+
+    deep = copy.deepcopy(tree)
+    assert deep == tree and deep is not tree
+    assert deep[0] is not tree[0]
+    assert isinstance(deep[0], easytree.dict)
+    assert easytree.frozen(deep) == easytree.frozen(tree)
+    assert easytree.sealed(deep) == easytree.sealed(tree)
+    assert easytree.frozen(deep[0]) == easytree.frozen(tree[0])
+
+
+def test_deepcopy_is_independent():
+    import copy
+
+    tree = easytree.dict({"address": {"city": "NY"}, "tags": ["a"]})
+    other = copy.deepcopy(tree)
+
+    other.address.city = "LA"
+    other.tags.append("b")
+    assert tree == {"address": {"city": "NY"}, "tags": ["a"]}
+
+
+def test_deepcopy_preserves_shared_references():
+    import copy
+
+    shared = {"x": 1}
+    tree = easytree.dict({"a": shared, "b": shared})
+    other = copy.deepcopy(tree)
+    assert other == tree
+
+
+def test_deepcopy_undefined():
+    tree = easytree.dict()
+    node = tree.foo.bar
+    with pytest.raises(AttributeError):
+        node.__deepcopy__
