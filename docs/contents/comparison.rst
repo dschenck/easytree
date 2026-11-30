@@ -85,7 +85,7 @@ Another competing alternative is :code:`jsontree` (see `here <https://github.com
 
 **However**
 
-1. dictionaries and lists, when attached or appended to an :code:`easytree.list`, are recursively cast as :code:`easytree.dict` and :code:`easytree.list`. 
+1. dictionaries and lists, when attached to an :code:`easytree.dict` or appended to an :code:`easytree.list`, are recursively cast as :code:`easytree.dict` and :code:`easytree.list`. 
 
 Compare: 
 ::

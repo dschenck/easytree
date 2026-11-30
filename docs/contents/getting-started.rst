@@ -19,7 +19,7 @@ Simply import :code:`easytree` and create nested nodes on the fly using the dot 
         }
     }
 
-Inheritence 
+Inheritance
 -----------
 
 :code:`easytree.dict` *inherits* from the native python :code:`dict` class.
@@ -136,7 +136,7 @@ Tuple values assigned to an :code:`easytree.dict` are also *cast* as tuples of :
     True
     >>> tree.country[0] 
     'France'
-    >>> tree.country[0].capital 
+    >>> tree.country[1].capital 
     'Paris'
 
 
@@ -150,7 +150,7 @@ The :code:`get` method of :code:`easytree.dict` is supercharged to query deeply-
     >>> profile = easytree.dict()
     >>> profile.friends.append({"name":"Bob", "address":{"country":"France"}})
     >>> profile.get(["friends", 0, "address", "country"])
-    France
+    'France'
     >>> profile.get(["friends", 0, "address", "street"])
     None
 
@@ -170,14 +170,12 @@ The context manager returns the node, such that writing deeply-nested trees is e
     ...     a.street  = "5th avenue"
     >>> order
     {
-        "order": {
-            "customer": {
-                "delivery": {
-                    "address": {
-                        "country": "United States",
-                        "city": "New York", 
-                        "street": "5th avenue"
-                    }
+        "customer": {
+            "delivery": {
+                "address": {
+                    "country": "United States",
+                    "city": "New York",
+                    "street": "5th avenue"
                 }
             }
         }

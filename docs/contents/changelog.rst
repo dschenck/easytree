@@ -2,9 +2,15 @@ Changelog
 =====================================
 The source code is hosted and maintained on `github <https://github.com/dschenck/easytree/>`_.
 
+Unreleased
+----------
+    - added type annotations and a :code:`py.typed` marker
+    - corrected and completed docstrings and documentation examples
+    - corrected a typo in the error message raised when defining a new key on a sealed :code:`easytree.dict`
+
 Version 1.0.1 (2026-02-07)
 --------------------------
-    - fixed a bug where :code:`dict.pop` would not work on undefined nodes
+    - fixed a bug where :code:`undefined.pop` would not work on undefined nodes
 
 Version 1.0.0 (2024-11-12)
 --------------------------

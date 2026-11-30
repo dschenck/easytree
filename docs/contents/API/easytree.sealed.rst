@@ -1,4 +1,3 @@
 easytree.sealed
 ---------------
-.. automodule:: easytree
-    :members: sealed
+.. autofunction:: easytree.sealed

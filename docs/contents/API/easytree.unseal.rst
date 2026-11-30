@@ -1,4 +1,3 @@
 easytree.unseal
 ---------------
-.. automodule:: easytree
-    :members: unseal
+.. autofunction:: easytree.unseal

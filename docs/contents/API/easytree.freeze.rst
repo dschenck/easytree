@@ -1,4 +1,3 @@
 easytree.freeze
 ---------------
-.. automodule:: easytree
-    :members: freeze
+.. autofunction:: easytree.freeze

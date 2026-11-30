@@ -17,7 +17,7 @@ Subclassing an :code:`easytree.dict` or an :code:`easytree.list` class is possib
     ...         return f"Hello, my name is {self.firstname}"
 
     >>> class Group(easytree.list): 
-    ...     def def __init__(self, args=None, *, sealed=False, frozen=False):
+    ...     def __init__(self, args=None, *, sealed=False, frozen=False):
     ...         super().__init__(args, sealed=sealed, frozen=frozen)
     ...
     ...     @property 

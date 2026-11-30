@@ -1,14 +1,40 @@
+"""
+Core types of easytree: :code:`dict`, :code:`list` and :code:`undefined`.
+
+Note that this module defines classes named :code:`dict` and :code:`list`,
+which shadow the builtins within it. The builtin types are therefore always
+referred to as :code:`builtins.dict` and :code:`builtins.list` here.
+"""
+
+from __future__ import annotations
+
 import builtins
+import sys
+from typing import (
+    Any,
+    Callable,
+    Iterable,
+    Iterator,
+    Mapping,
+    Optional,
+    SupportsIndex,
+    Tuple,
+)
+
 import easytree
 
 
-def cast(value, *, sealed: bool = False, frozen: bool = False):
+def cast(value: Any, *, sealed: bool = False, frozen: bool = False) -> Any:
     """
     Convert a value to an easytree object, when possible, based on its type.
 
-    - dict instances are cast to easytree.dict instances.
-    - lists instances are cast to easytree.list instances
-    - other types are returns as is, without further transformations
+    - dict instances are cast to easytree.dict instances
+    - list instances are cast to easytree.list instances
+    - tuples and sets are rebuilt, with their items cast recursively
+    - other types are returned as is, without further transformations
+
+    If the value is already an easytree.dict or easytree.list with the requested
+    sealed and frozen states, it is returned as is (i.e. it is not copied).
 
     Parameters
     ----------
@@ -42,12 +68,12 @@ def cast(value, *, sealed: bool = False, frozen: bool = False):
 
 class list(builtins.list):
     """
-    easytree.list
+    A list which casts the dicts and lists it contains to easytree types.
 
     Parameters
     ----------
     args : iterable, None
-        an iterable values
+        an iterable of values
 
     sealed : bool
         True if list is sealed, False otherwise
@@ -61,14 +87,20 @@ class list(builtins.list):
     are recursively sealed and frozen as per its containing parent.
     """
 
-    def __init__(self, args=None, *, sealed: bool = False, frozen: bool = False):
+    def __init__(
+        self,
+        args: Optional[Iterable[Any]] = None,
+        *,
+        sealed: bool = False,
+        frozen: bool = False,
+    ) -> None:
         super().__init__(
             [cast(arg, sealed=sealed, frozen=frozen) for arg in (args or [])]
         )
         self._sealed = sealed
         self._frozen = frozen
 
-    def __setitem__(self, key, value):
+    def __setitem__(self, key: Any, value: Any) -> None:  # type: ignore[override]
         """
         Set a value in the list at an index or slice
 
@@ -99,12 +131,12 @@ class list(builtins.list):
             key, cast(value, frozen=self._frozen, sealed=self._sealed)
         )
 
-    def __delitem__(self, key):
+    def __delitem__(self, key: Any) -> None:
         """
         Delete an item from the list by its index
 
-        Parameter
-        ---------
+        Parameters
+        ----------
         key : int, slice
             the index or slice of indices
 
@@ -123,7 +155,7 @@ class list(builtins.list):
             raise TypeError("cannot delete item from sealed easytree.list")
         return super().__delitem__(key)
 
-    def __enter__(self):
+    def __enter__(self) -> list:
         """
         For convenience, you can use a context manager to write to deeply
         nested trees.
@@ -137,25 +169,25 @@ class list(builtins.list):
         """
         return self
 
-    def __exit__(self, *args, **kwargs):
+    def __exit__(self, *args: Any, **kwargs: Any) -> None:
         """
         Exit the context manager
         """
         pass
 
-    def __reduce__(self):
+    def __reduce__(self) -> Any:
         """
         Pickling reducer
         """
         return self.__class__, (), self.__dict__, iter(self), None
 
-    def __setstate__(self, state):
+    def __setstate__(self, state: Any) -> None:
         """
         Pickling setter
         """
         self.__dict__.update(state)
 
-    def append(self, *args, **kwargs):
+    def append(self, *args: Any, **kwargs: Any) -> Any:  # type: ignore[override]
         """
         Append a value to the list
 
@@ -186,7 +218,7 @@ class list(builtins.list):
         >>> tree.append({"animal":"elephant", "country":"India"}) # call with dict
         >>> tree
         [
-            "Hello world",
+            "hello world",
             {
                 "name": "David",
                 "age": 29
@@ -199,7 +231,8 @@ class list(builtins.list):
 
         Note
         ---------
-        The append method intentionally returns a reference to the last-added item. This allows for fluent code using the context manager.
+        The append method intentionally returns a reference to the last-added item.
+        This allows for fluent code using the context manager.
 
         Example
         -------
@@ -242,7 +275,7 @@ class list(builtins.list):
         )
         return self[len(self) - 1]
 
-    def extend(self, other):
+    def extend(self, other: Iterable[Any]) -> None:
         """
         Extend the list by appending all the items from another iterable.
 
@@ -271,7 +304,7 @@ class list(builtins.list):
             [cast(v, sealed=self._sealed, frozen=self._frozen) for v in other]
         )
 
-    def insert(self, index: int, value):
+    def insert(self, index: SupportsIndex, value: Any) -> None:
         """
         Insert an item into the list at a given position.
 
@@ -302,7 +335,7 @@ class list(builtins.list):
             index, cast(value, sealed=self._sealed, frozen=self._frozen)
         )
 
-    def remove(self, x):
+    def remove(self, x: Any) -> None:
         """
         Remove the first item from the list whose value is equal to x.
 
@@ -328,10 +361,15 @@ class list(builtins.list):
             raise TypeError("cannot remove from sealed easytree.list")
         return super().remove(x)
 
-    def pop(self, *args):
+    def pop(self, *args: Any) -> Any:
         """
         Remove the item at the given position in the list,
         and return it.
+
+        Parameters
+        ----------
+        index : int, optional
+            the position of the item to remove (defaults to the last item)
 
         Returns
         -------
@@ -349,7 +387,7 @@ class list(builtins.list):
             raise TypeError("cannot pop from sealed easytree.list")
         return super().pop(*args)
 
-    def clear(self):
+    def clear(self) -> None:
         """
         Remove all items from the list.
 
@@ -368,9 +406,18 @@ class list(builtins.list):
             raise TypeError("cannot clear sealed easytree.list")
         return super().clear()
 
-    def sort(self, *, key=None, reverse: bool = False):
+    def sort(  # type: ignore[override]
+        self, *, key: Optional[Callable[[Any], Any]] = None, reverse: bool = False
+    ) -> None:
         """
         Sort the items of the list in place
+
+        Parameters
+        ----------
+        key : callable, optional
+            a function of one argument used to extract a comparison key from each item
+        reverse : bool
+            True to sort in descending order, False otherwise
 
         Returns
         -------
@@ -385,7 +432,7 @@ class list(builtins.list):
             raise TypeError("cannot sort frozen easytree.list")
         return super().sort(key=key, reverse=reverse)
 
-    def reverse(self):
+    def reverse(self) -> None:
         """
         Reverse the elements of the list in place.
 
@@ -396,13 +443,13 @@ class list(builtins.list):
         Raises
         ------
         TypeError
-            if the list is sealed or frozen
+            if the list is frozen
         """
         if self._frozen:
             raise TypeError("cannot reverse frozen easytree.list")
         return super().reverse()
 
-    def copy(self):
+    def copy(self) -> list:
         """
         Return a shallow copy of the list
 
@@ -416,10 +463,32 @@ class list(builtins.list):
 
 class dict(builtins.dict):
     """
-    recursive dot-styled defaultdict
+    A recursive dot-styled defaultdict.
+
+    Reading a missing key (or attribute) returns an :code:`undefined` node, which
+    is cast to a :code:`dict` or :code:`list` as soon as it is written to.
+    The dicts and lists it contains are cast to easytree types.
+
+    Parameters
+    ----------
+    args
+        positional arguments, as accepted by the builtin :code:`dict`
+    sealed : bool
+        True if the dict is sealed (no new keys), False otherwise
+    frozen : bool
+        True if the dict is frozen (read-only), False otherwise
+    kwargs
+        keyword arguments, as accepted by the builtin :code:`dict`
+
+    Note
+    ----
+    Dicts and lists included in the dict are recursively sealed and frozen
+    as per their containing parent.
     """
 
-    def __init__(self, *args, sealed: bool = False, frozen: bool = False, **kwargs):
+    def __init__(
+        self, *args: Any, sealed: bool = False, frozen: bool = False, **kwargs: Any
+    ) -> None:
         super().__init__(
             {
                 k: cast(v, sealed=sealed, frozen=frozen)
@@ -429,7 +498,7 @@ class dict(builtins.dict):
         self._sealed: bool = sealed
         self._frozen: bool = frozen
 
-    def __getitem__(self, key):
+    def __getitem__(self, key: Any) -> Any:
         """
         Returns a value at a key, or :code:`undefined` if
         key does not exist
@@ -453,7 +522,7 @@ class dict(builtins.dict):
                 ) from None
         return undefined(parent=self, key=key)
 
-    def __setitem__(self, key, value):
+    def __setitem__(self, key: Any, value: Any) -> None:
         """
         Set a value at a key
 
@@ -469,10 +538,10 @@ class dict(builtins.dict):
         if self._frozen:
             raise KeyError(f"cannot define value for '{key}' on frozen easytree.dict")
         if self._sealed and key not in self:
-            raise KeyError(f"sealed define value for '{key}' on sealed easytree.dict")
+            raise KeyError(f"cannot define value for '{key}' on sealed easytree.dict")
         super().__setitem__(key, value)
 
-    def __getattr__(self, key):
+    def __getattr__(self, key: str) -> Any:
         """
         Returns a value at a key, or :code:`undefined` if
         key does not exist
@@ -505,7 +574,7 @@ class dict(builtins.dict):
                 ) from None
         return undefined(parent=self, key=key)
 
-    def __setattr__(self, key, value):
+    def __setattr__(self, key: str, value: Any) -> None:
         """
         Sets a value at a key, recursively casting the value
         to a :code:`easytree.dict` or :code:`easytree.list`.
@@ -546,19 +615,19 @@ class dict(builtins.dict):
             )
         del self[key]
 
-    def __reduce__(self):
+    def __reduce__(self) -> Any:
         """
         Pickling
         """
         return self.__class__, (), self.__dict__, None, iter(self.items())
 
-    def __setstate__(self, state):
+    def __setstate__(self, state: Any) -> None:
         """
         Unpickling
         """
         self.__dict__.update(state)
 
-    def setdefault(self, key, default):
+    def setdefault(self, key: Any, default: Any) -> Any:  # type: ignore[override]
         """
         Insert key with a value of default if key is not in the dictionary.
 
@@ -586,9 +655,9 @@ class dict(builtins.dict):
             )
         return self[key]
 
-    def get(self, key, default=None):
+    def get(self, key: Any, default: Any = None) -> Any:  # type: ignore[override]
         """
-        Get item by key, if it is exists; otherwise, return default
+        Get item by key, if it exists; otherwise, return default
 
         If key is list, recursively traverses the tree
 
@@ -609,11 +678,11 @@ class dict(builtins.dict):
         >>> person.get("address")
         None
         >>> person.get(["friends",0,"firstname"])
-        "Michael"
+        'Michael'
         >>> person.get(["friends",1,"firstname"])
         None
         >>> person.get(["friends",0,"avatar"],"N/A")
-        "N/A"
+        'N/A'
         """
         if isinstance(key, builtins.list):
             if len(key) == 0:
@@ -632,13 +701,20 @@ class dict(builtins.dict):
         return super().get(key, default)
 
     @classmethod
-    def fromkeys(cls, keys, value):
+    def fromkeys(cls, keys: Iterable[Any], value: Any) -> dict:  # type: ignore[override]
         """
-        Create a dict from a set of keys and a fixed value
-        """
-        return super().fromkeys(keys, cast(value))
+        Create a dict from an iterable of keys and a fixed value
 
-    def update(self, other):
+        Parameters
+        ----------
+        keys : iterable
+            the keys
+        value : any
+            the value assigned to every key
+        """
+        return super().fromkeys(keys, cast(value))  # type: ignore[return-value]
+
+    def update(self, other: Mapping[Any, Any]) -> None:  # type: ignore[override]
         """
         Update the dict from keys and values of another mapping
         object
@@ -665,7 +741,7 @@ class dict(builtins.dict):
             }
         )
 
-    def popitem(self):
+    def popitem(self) -> Tuple[Any, Any]:
         """
         Remove and return the last item (key, value pair)
         inserted into the dictionary
@@ -685,7 +761,7 @@ class dict(builtins.dict):
             raise AttributeError("Cannot popitem from sealed easytree.dict")
         return super().popitem()
 
-    def pop(self, *args):
+    def pop(self, *args: Any) -> Any:
         """
         Remove and return an element from a dictionary
         having the given key.
@@ -711,7 +787,7 @@ class dict(builtins.dict):
             raise AttributeError("Cannot pop from sealed easytree.dict")
         return super().pop(*args)
 
-    def __enter__(self):
+    def __enter__(self) -> dict:
         """
         Context manager
 
@@ -722,7 +798,7 @@ class dict(builtins.dict):
         """
         return self
 
-    def __exit__(self, exc_type, exc_value, exc_traceback):
+    def __exit__(self, exc_type: Any, exc_value: Any, exc_traceback: Any) -> None:
         """
         Context manager
         """
@@ -764,25 +840,25 @@ class undefined:
         {"address": {"country": "United States"}}
     """
 
-    def __init__(self, parent, key):
+    def __init__(self, parent: Any, key: Any) -> None:
         self._key = key
         self._parent = parent
 
     @property
-    def _frozen(self):
+    def _frozen(self) -> bool:
         """
         Returns True if parent is frozen (read-only)
         """
         return self._parent._frozen
 
     @property
-    def _sealed(self):
+    def _sealed(self) -> bool:
         """
         Returns True if parent is sealed (read-only)
         """
         return self._parent._sealed
 
-    def _cast(self, type):
+    def _cast(self, type: Any) -> Any:
         """
         Casts to the desired type (dict or list), unless it has already been cast.
         """
@@ -799,7 +875,7 @@ class undefined:
 
         return self._parent[self._key]
 
-    def __enter__(self):
+    def __enter__(self) -> Any:
         """
         Return self (read-only)
         """
@@ -809,13 +885,13 @@ class undefined:
             return self
         return self._parent[self._key]
 
-    def __exit__(self, *args, **kwargs):
+    def __exit__(self, *args: Any, **kwargs: Any) -> None:
         """
         Context manager
         """
         pass
 
-    def __len__(self):
+    def __len__(self) -> int:
         """
         Return length of node (read-only)
         """
@@ -825,7 +901,7 @@ class undefined:
             return 0
         return len(self._parent[self._key])
 
-    def __repr__(self):
+    def __repr__(self) -> str:
         """
         Return representation (read-only)
         """
@@ -835,7 +911,7 @@ class undefined:
             return f"<undefined '{self._key}'>"
         return repr(self._parent[self._key])
 
-    def __bool__(self):
+    def __bool__(self) -> bool:
         """
         Return the truthy value of the node (read-only)
         """
@@ -845,7 +921,7 @@ class undefined:
             return False
         return bool(self._parent[self._key])
 
-    def __getitem__(self, key):
+    def __getitem__(self, key: Any) -> Any:
         """
         Return a new undefined node (read-only)
         """
@@ -855,13 +931,13 @@ class undefined:
             return undefined(parent=self, key=key)
         return self._parent[self._key][key]
 
-    def __getattr__(self, key):
+    def __getattr__(self, key: str) -> Any:
         """
         Return a new undefined node (read-only)
         """
         return self[key]
 
-    def __setitem__(self, key, value):
+    def __setitem__(self, key: Any, value: Any) -> None:
         """
         Cast as dict and set a value at a key
 
@@ -871,7 +947,7 @@ class undefined:
         """
         self._cast(dict)[key] = value
 
-    def __setattr__(self, key, value):
+    def __setattr__(self, key: str, value: Any) -> None:
         """
         Set a value at a key, casting the
         undefined value to a dict value
@@ -884,7 +960,7 @@ class undefined:
             return super().__setattr__(key, value)
         self[key] = value
 
-    def __contains__(self, value):
+    def __contains__(self, value: Any) -> bool:
         """
         Return False (read-only)
         """
@@ -894,7 +970,7 @@ class undefined:
             return False
         return value in self._parent[self._key]
 
-    def __iter__(self):
+    def __iter__(self) -> Iterator[Any]:
         """
         Iterate over as a list (read-only)
         """
@@ -904,19 +980,19 @@ class undefined:
             return iter([])
         return iter(self._parent[self._key])
 
-    def append(self, *args, **kwargs):
+    def append(self, *args: Any, **kwargs: Any) -> Any:
         """
         Cast as list and append value
         """
         return self._cast(list).append(*args, **kwargs)
 
-    def extend(self, other):
+    def extend(self, other: Iterable[Any]) -> None:
         """
         Cast as list and extend with other
         """
         return self._cast(list).extend(other)
 
-    def insert(self, index, value):
+    def insert(self, index: SupportsIndex, value: Any) -> None:
         """
         Cast as list and insert value at index
 
@@ -929,7 +1005,7 @@ class undefined:
         """
         return self._cast(list).insert(index, value)
 
-    def remove(self, x):
+    def remove(self, x: Any) -> None:
         """
         Cast as list and remove the first item from the list whose value is equal to x.
 
@@ -951,7 +1027,9 @@ class undefined:
         """
         return self._cast(list).remove(x)
 
-    def sort(self, *, key=None, reverse=False):
+    def sort(
+        self, *, key: Optional[Callable[[Any], Any]] = None, reverse: bool = False
+    ) -> None:
         """
         Cast as list and sort the items in place
 
@@ -966,7 +1044,7 @@ class undefined:
         """
         return self._cast(list).sort(key=key, reverse=reverse)
 
-    def reverse(self):
+    def reverse(self) -> None:
         """
         Cast as list and reverse the elements in place.
 
@@ -977,11 +1055,11 @@ class undefined:
         Raises
         ------
         TypeError
-            if the list is sealed or frozen
+            if the list is frozen
         """
         return self._cast(list).reverse()
 
-    def count(self, value):
+    def count(self, value: Any) -> int:
         """
         Return number of occurrences of value (read-only).
         """
@@ -991,7 +1069,7 @@ class undefined:
             return 0
         return self._parent[self._key].count(value)
 
-    def index(self, value, start=0, stop=9223372036854775807):
+    def index(self, value: Any, start: int = 0, stop: int = sys.maxsize) -> int:
         """
         Return first index of value (read-only)
         """
@@ -1001,9 +1079,9 @@ class undefined:
             raise ValueError(f"{value} is not in the undefined node")
         return self._parent[self._key].index(value, start, stop)
 
-    def keys(self):
+    def keys(self) -> Any:
         """
-        Return keys of empty the dict (read-only)
+        Return the keys of the node, which are empty if the node is undefined (read-only)
         """
         if isinstance(self._parent, undefined):
             return dict().keys()
@@ -1011,9 +1089,9 @@ class undefined:
             return dict().keys()
         return self._parent[self._key].keys()
 
-    def values(self):
+    def values(self) -> Any:
         """
-        Return values of empty the dict (read-only)
+        Return the values of the node, which are empty if the node is undefined (read-only)
         """
         if isinstance(self._parent, undefined):
             return dict().values()
@@ -1021,9 +1099,9 @@ class undefined:
             return dict().values()
         return self._parent[self._key].values()
 
-    def items(self):
+    def items(self) -> Any:
         """
-        Return items of empty the dict (read-only)
+        Return the items of the node, which are empty if the node is undefined (read-only)
         """
         if isinstance(self._parent, undefined):
             return dict().items()
@@ -1031,7 +1109,7 @@ class undefined:
             return dict().items()
         return self._parent[self._key].items()
 
-    def get(self, key, default=None):
+    def get(self, key: Any, default: Any = None) -> Any:
         """
         Return default value (read-only)
 
@@ -1048,7 +1126,7 @@ class undefined:
             return default
         return self._parent[self._key].get(key, default=default)
 
-    def setdefault(self, key, default):
+    def setdefault(self, key: Any, default: Any) -> Any:
         """
         Cast as dict and insert default value at key
 
@@ -1061,7 +1139,7 @@ class undefined:
         """
         return self._cast(dict).setdefault(key, default=default)
 
-    def update(self, other):
+    def update(self, other: Mapping[Any, Any]) -> None:
         """
         Cast as dict and insert items from other
 
@@ -1072,7 +1150,7 @@ class undefined:
         """
         return self._cast(dict).update(other)
 
-    def popitem(self):
+    def popitem(self) -> Tuple[Any, Any]:
         """
         Cast as dict and remove and return the last item (key, value pair) inserted into the dictionary
 
@@ -1087,15 +1165,15 @@ class undefined:
         """
         return self._cast(dict).popitem()
 
-    def pop(self, *args):
+    def pop(self, *args: Any) -> Any:
         """
         If the node has been cast as a dict:
-            remove and return the item under the given key (first argument), otherwse the default
+            remove and return the item under the given key (first argument), otherwise the default
 
         If the node has been cast as a list:
             remove and return the item at the given position in the list
 
-        Otherwise, raise a KeyError
+        Otherwise, raise a KeyError (unless a default value is given)
         """
         if isinstance(self._parent, undefined):
             if len(args) == 2:
