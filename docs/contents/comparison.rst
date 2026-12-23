@@ -97,9 +97,9 @@ Compare:
     >>> tree.friends[0].age = 29 #this works
     >>> tree
     {
-        'friends': [
-            {'age': 29, 'name': 'David'},
-            {'name': 'Celine'}
+        "friends": [
+            {"name": "David", "age": 29},
+            {"name": "Celine"}
         ]
     }
 
