@@ -459,20 +459,26 @@ class list(builtins.list):
 
     def copy(self) -> list:
         """
-        Return a shallow copy of the list
+        Return a shallow copy of the list, which keeps its class
+        and its sealed and frozen states
 
         Returns
         -------
         copy : list
             the new list
         """
-        return list(self, frozen=self._frozen, sealed=self._sealed)
+        return self.__copy__()
 
     def __copy__(self) -> list:
         """
-        Support for :code:`copy.copy`
+        Support for :code:`copy.copy`, which preserves
+        the sealed and frozen states of the list
         """
-        return self.copy()
+        new = self.__class__()
+        # bypass the checks of the (possibly frozen) new list
+        builtins.list.extend(new, self)
+        new.__dict__.update(self.__dict__)
+        return new
 
     def __deepcopy__(self, memo: Any) -> list:
         """
@@ -692,6 +698,18 @@ class dict(builtins.dict):
         Pickling
         """
         return self.__class__, (), self.__dict__, None, iter(self.items())
+
+    def copy(self) -> dict:
+        """
+        Return a shallow copy of the dict, which keeps its class
+        and its sealed and frozen states
+
+        Returns
+        -------
+        copy : dict
+            the new dict
+        """
+        return self.__copy__()
 
     def __copy__(self) -> dict:
         """

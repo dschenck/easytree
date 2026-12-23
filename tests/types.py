@@ -1106,3 +1106,57 @@ def test_deepcopy_undefined():
     node = tree.foo.bar
     with pytest.raises(AttributeError):
         node.__deepcopy__
+
+
+@pytest.mark.parametrize("state", [{}, {"frozen": True}, {"sealed": True}])
+def test_dict_copy(state):
+    tree = easytree.dict({"name": "foo", "address": {"city": "NY"}}, **state)
+    other = tree.copy()
+
+    assert type(other) is easytree.dict
+    assert other == tree and other is not tree
+    assert easytree.frozen(other) == easytree.frozen(tree)
+    assert easytree.sealed(other) == easytree.sealed(tree)
+    assert other.address is tree.address  # shallow copy
+
+
+def test_dict_copy_is_independent_at_the_first_level():
+    tree = easytree.dict({"name": "foo"})
+    other = tree.copy()
+    other.name = "bar"
+    other.age = 1
+
+    assert tree == {"name": "foo"}
+
+
+@pytest.mark.parametrize("state", [{}, {"frozen": True}, {"sealed": True}])
+def test_list_copy(state):
+    tree = easytree.list([{"a": 1}, 2], **state)
+    other = tree.copy()
+
+    assert type(other) is easytree.list
+    assert other == tree and other is not tree
+    assert easytree.frozen(other) == easytree.frozen(tree)
+    assert easytree.sealed(other) == easytree.sealed(tree)
+    assert other[0] is tree[0]  # shallow copy
+
+
+def test_copy_keeps_subclasses():
+    import copy
+
+    class Person(easytree.dict):
+        pass
+
+    class Group(easytree.list):
+        pass
+
+    person = Person({"name": "foo"}, frozen=True)
+    group = Group([1, 2], sealed=True)
+
+    for other in (person.copy(), copy.copy(person), copy.deepcopy(person)):
+        assert type(other) is Person
+        assert easytree.frozen(other)
+
+    for other in (group.copy(), copy.copy(group), copy.deepcopy(group)):
+        assert type(other) is Group
+        assert easytree.sealed(other)
