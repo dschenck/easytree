@@ -10,6 +10,7 @@ Unreleased
     - fixed :code:`copy.copy` and :code:`copy.deepcopy`, which failed on :code:`easytree.dict` (special method names are no longer turned into undefined nodes), and which now preserve the sealed and frozen states
     - fixed :code:`del tree[key]` and :code:`tree.clear()`, which could mutate frozen and sealed dicts (they now raise :code:`AttributeError`)
     - fixed :code:`dict.get` consuming the list of keys passed to it
+    - fixed :code:`dict.copy`, which returned a builtin :code:`dict`; :code:`dict.copy`, :code:`list.copy` and :code:`copy.copy` now keep the class (including subclasses) and the sealed and frozen states
 
 Version 1.0.1 (2026-02-07)
 --------------------------
