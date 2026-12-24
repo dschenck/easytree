@@ -72,3 +72,31 @@ Writing deeply-nested trees with list nodes is easy with a context-manager:
     ]
 }
 ```
+
+## Sealing and freezing
+Reading a missing key on an `easytree.dict` never raises an error, which makes typos easy to miss. 
+*Sealing* a tree prevents new nodes from being created (existing values can still be edited), and *freezing* a tree makes it read-only.
+```python
+>>> person = easytree.dict({"name":"Bob", "address":{"city":"New York"}}, sealed=True)
+>>> person.name = "Alice"   # editing an existing value is allowed
+>>> person.adress.city      # typo
+AttributeError: sealed easytree.dict has no attribute 'adress'
+
+>>> person = easytree.freeze(person)
+>>> person.address.city = "Los Angeles"
+AttributeError: cannot set attribute 'city' on frozen easytree.dict
+```
+Use `easytree.seal`, `easytree.unseal`, `easytree.freeze` and `easytree.unfreeze` to return a sealed, unsealed, frozen or unfrozen version of a tree, and `easytree.sealed` and `easytree.frozen` to check its state. 
+See the [documentation](https://easytree.readthedocs.io/en/latest/contents/sealing-freezing.html) for details.
+
+## Subclassing
+You can subclass `easytree.dict` and `easytree.list` to add your own methods. If you override `__init__`, keep its signature unchanged (`sealed` and `frozen` included).
+```python
+>>> class Person(easytree.dict):
+...     def greet(self):
+...         return f"Hello, my name is {self.firstname}"
+
+>>> Person(firstname="Sally").greet()
+'Hello, my name is Sally'
+```
+See the [documentation](https://easytree.readthedocs.io/en/latest/contents/subclassing.html) for a complete example.
