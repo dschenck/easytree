@@ -11,7 +11,7 @@ Installing :code:`easytree` is simple with pip:
 
     pip install easytree
 
-Simply import :code:`easytree` and create nested :code:`dict` nodes on the fly using the dot notation
+Simply import :code:`easytree` and create nested :code:`dict` nodes on the fly using the dot notation (the outputs in this documentation are pretty-printed for readability)
 
 .. code-block::
 

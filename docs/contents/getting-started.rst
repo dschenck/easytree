@@ -19,6 +19,9 @@ Simply import :code:`easytree` and create nested nodes on the fly using the dot 
         }
     }
 
+.. note::
+    For readability, the outputs of nested trees in this documentation are pretty-printed in a JSON-like style. The actual representation of an :code:`easytree.dict` is that of a builtin :code:`dict`, e.g. :code:`{'foo': {'bar': {'baz': 'Hello world!'}}}`.
+
 Inheritance
 -----------
 
@@ -80,9 +83,9 @@ Of course, you can use the dot or bracket notation interchangeably, both to read
 
     >>> tree = easytree.dict({"foo":"bar"})
     >>> tree["foo"]
-    "bar"
+    'bar'
     >>> tree.foo
-    "bar"
+    'bar'
 
 .. note:: 
     The bracket notation remains necessary if the key is not a valid attribute identifier name, or if the key is identical to a :code:`dict` method name.
@@ -151,7 +154,7 @@ The :code:`get` method of :code:`easytree.dict` is supercharged to query deeply-
     >>> profile.friends.append({"name":"Bob", "address":{"country":"France"}})
     >>> profile.get(["friends", 0, "address", "country"])
     'France'
-    >>> profile.get(["friends", 0, "address", "street"])
+    >>> print(profile.get(["friends", 0, "address", "street"]))
     None
 
 .. hint:: Normally, this would raise an error, as a list is not hashable. This means no collisions are possible between keys and such list queries.
@@ -257,8 +260,11 @@ Using a numeric key on an undefined node will cast the node as a dictionary, not
     >>> profile.friends[0].name = "Flora"
     >>> profile
     {
+        "firstname": "David",
         "friends": {
-            0: "Flora"
+            0: {
+                "name": "Flora"
+            }
         }
     }
 
