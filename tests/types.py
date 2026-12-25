@@ -1314,3 +1314,151 @@ def test_unset_sentinel():
     assert repr(easytree.types.unset) == "<unset>"
     assert easytree.types.unset is easytree.types.unset
     assert not hasattr(easytree, "Unset")  # not exported
+
+
+def test_cast_tuples_and_sets():
+    tree = easytree.dict(a=({"x": 1}, [1]), b={frozenset({1})}, c={1, 2})
+    assert isinstance(tree.a, tuple)
+    assert isinstance(tree.a[0], easytree.dict)
+    assert isinstance(tree.a[1], easytree.list)
+    assert tree.c == {1, 2}
+
+    tree = easytree.freeze(tree)
+    assert easytree.frozen(tree.a[0])
+    assert easytree.frozen(tree.a[1])
+
+
+def test_pop_and_popitem_on_frozen_and_sealed():
+    tree = easytree.seal({"a": 1})
+    with pytest.raises(AttributeError):
+        tree.pop("a")
+    with pytest.raises(AttributeError):
+        tree.popitem()
+    assert tree == {"a": 1}
+
+    tree = easytree.freeze({"a": 1})
+    with pytest.raises(AttributeError):
+        tree.pop("a")
+    with pytest.raises(AttributeError):
+        tree.popitem()
+    assert tree == {"a": 1}
+
+
+def test_pop_and_popitem_on_unsealed_dict():
+    tree = easytree.dict(a=1, b=2)
+    assert tree.pop("a") == 1
+    assert tree.pop("a", None) is None
+    assert tree.popitem() == ("b", 2)
+    assert tree == {}
+
+
+def test_undefined_pop_and_popitem():
+    tree = easytree.dict()
+    with pytest.raises(KeyError):
+        tree.a.b.pop("x")
+    assert tree.a.b.pop("x", 0) == 0
+    with pytest.raises(KeyError):
+        tree.a.pop("x")
+    assert tree.a.pop("x", 0) == 0
+    assert tree == {}
+
+    with pytest.raises(KeyError):
+        tree.a.popitem()
+    assert tree == {"a": {}}
+
+
+def test_undefined_dict_methods_on_a_missing_node():
+    tree = easytree.dict()
+    for node in (tree.a, tree.a.b):
+        assert len(node) == 0
+        assert not node
+        assert list(node) == []
+        assert list(node.keys()) == []
+        assert list(node.values()) == []
+        assert list(node.items()) == []
+        assert 1 not in node
+        assert node.count(1) == 0
+        with pytest.raises(ValueError):
+            node.index(1)
+        with node as ctx:
+            assert ctx is node
+    assert repr(tree.a.b) == "<undefined 'b'>"
+    assert tree == {}
+
+
+def test_undefined_node_follows_a_list_set_later():
+    tree = easytree.dict()
+    node = tree.a
+    assert repr(node) == "<undefined 'a'>"
+
+    tree.a = [1, 2, 1]
+    assert repr(node) == "[1, 2, 1]"
+    assert len(node) == 3
+    assert node
+    assert 2 in node
+    assert list(node) == [1, 2, 1]
+    assert node[0] == 1
+    assert node.count(1) == 2
+    assert node.index(2) == 1
+    with node as ctx:
+        assert ctx is tree.a
+
+
+def test_undefined_node_follows_a_dict_set_later():
+    tree = easytree.dict()
+    node = tree.a
+    tree.a = {"x": 1, "y": 2}
+    assert list(node.keys()) == ["x", "y"]
+    assert list(node.values()) == [1, 2]
+    assert list(node.items()) == [("x", 1), ("y", 2)]
+    assert node.pop("x") == 1
+    assert tree == {"a": {"y": 2}}
+
+
+def test_undefined_list_methods_cast_the_node():
+    tree = easytree.dict()
+    tree.a.extend([3, 1])
+    tree.b.insert(0, "x")
+    tree.c.append(2)
+    assert tree == {"a": [3, 1], "b": ["x"], "c": [2]}
+
+    tree.a.sort()
+    assert tree.a == [1, 3]
+    tree.a.reverse()
+    assert tree.a == [3, 1]
+    tree.a.remove(3)
+    assert tree.a == [1]
+    assert all(isinstance(tree[key], easytree.list) for key in "abc")
+
+
+def test_undefined_sort_reverse_and_remove_cast_the_node():
+    tree = easytree.dict()
+    tree.a.sort()
+    tree.b.reverse()
+    assert tree == {"a": [], "b": []}
+    assert isinstance(tree.a, easytree.list)
+
+    with pytest.raises(ValueError):
+        tree.c.remove(1)
+
+
+def test_undefined_update_casts_the_node():
+    tree = easytree.dict()
+    tree.a.update({"x": {"y": 1}})
+    assert tree == {"a": {"x": {"y": 1}}}
+    assert isinstance(tree.a.x, easytree.dict)
+
+
+def test_utils_reject_trees_that_are_not_dicts_or_lists():
+    for function in (
+        easytree.freeze,
+        easytree.unfreeze,
+        easytree.seal,
+        easytree.unseal,
+        easytree.frozen,
+        easytree.sealed,
+    ):
+        with pytest.raises(TypeError):
+            function(1)
+        with pytest.raises(TypeError):
+            function((1, 2))
