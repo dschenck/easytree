@@ -45,23 +45,6 @@ class Unset:
 unset = Unset()
 
 
-def _check_defaults(method: str, default: Any, ondefault: Any) -> None:
-    """
-    Raises a TypeError if both :code:`default` and :code:`ondefault` are passed
-    """
-    if default is not unset and ondefault is not None:
-        raise TypeError(f"{method}() takes either 'default' or 'ondefault', not both")
-
-
-def _resolve_default(key: Any, default: Any, ondefault: Any) -> Any:
-    """
-    Returns the default value for the key, calling :code:`ondefault` only if it was passed
-    """
-    if ondefault is not None:
-        return ondefault(key)
-    return None if default is unset else default
-
-
 def cast(value: Any, *, sealed: bool = False, frozen: bool = False) -> Any:
     """
     Convert a value to an easytree object, when possible, based on its type.
@@ -818,13 +801,17 @@ class dict(builtins.dict):
         If :code:`ondefault` raises an exception, the dict is left unchanged.
         :code:`ondefault` must not modify the dict.
         """
-        _check_defaults("setdefault", default, ondefault)
+        if default is not unset and ondefault is not None:
+            raise TypeError("setdefault() takes either 'default' or 'ondefault', not both")
         if key not in self:
             if self._frozen:
                 raise AttributeError(f"Cannot set '{key}' on frozen easytree.dict")
             if self._sealed and key not in self:
                 raise AttributeError(f"Cannot set '{key}' on sealed easytree.dict")
-            value = _resolve_default(key, default, ondefault)
+            if ondefault is not None:
+                value = ondefault(key)
+            else:
+                value = None if default is unset else default
             return super().setdefault(
                 key, cast(value, sealed=self._sealed, frozen=self._frozen)
             )
@@ -880,24 +867,29 @@ class dict(builtins.dict):
         >>> person.get("address", ondefault=lambda key: f"no {key}")
         'no address'
         """
-        _check_defaults("get", default, ondefault)
+        if default is not unset and ondefault is not None:
+            raise TypeError("get() takes either 'default' or 'ondefault', not both")
+
+        value: Any
         if isinstance(key, builtins.list):
-            if len(key) == 0:
-                return _resolve_default(key, default, ondefault)
+            value = unset
+            if len(key) > 0:
+                value = self
+                for item in key:
+                    try:
+                        value = value[item]
+                    except (KeyError, IndexError):
+                        value = unset
+                    if value is unset or isinstance(value, undefined):
+                        value = unset
+                        break
+        else:
+            value = super().get(key, unset)
 
-            current = self
-            for item in key:
-                try:
-                    current = current[item]
-                except (KeyError, IndexError):
-                    return _resolve_default(key, default, ondefault)
-                if isinstance(current, undefined):
-                    return _resolve_default(key, default, ondefault)
-            return current
-
-        value = super().get(key, unset)
         if value is unset:
-            return _resolve_default(key, default, ondefault)
+            if ondefault is not None:
+                return ondefault(key)
+            return None if default is unset else default
         return value
 
     @classmethod
@@ -1343,11 +1335,11 @@ class undefined:
         TypeError
             if both :code:`default` and :code:`ondefault` are passed
         """
-        _check_defaults("get", default, ondefault)
-        if isinstance(self._parent, undefined):
-            return _resolve_default(key, default, ondefault)
-        if isinstance(self._parent[self._key], undefined):
-            return _resolve_default(key, default, ondefault)
+        if isinstance(self._parent, undefined) or isinstance(
+            self._parent[self._key], undefined
+        ):
+            # nothing to look up: an empty dict applies the default value rules
+            return dict().get(key, default, ondefault=ondefault)
         return self._parent[self._key].get(key, default, ondefault=ondefault)
 
     def setdefault(
@@ -1377,7 +1369,8 @@ class undefined:
         TypeError
             if both :code:`default` and :code:`ondefault` are passed
         """
-        _check_defaults("setdefault", default, ondefault)
+        if default is not unset and ondefault is not None:
+            raise TypeError("setdefault() takes either 'default' or 'ondefault', not both")
         if ondefault is not None and not self._frozen and not self._sealed:
             node = None if isinstance(self._parent, undefined) else self._parent[self._key]
             if isinstance(node, dict):
