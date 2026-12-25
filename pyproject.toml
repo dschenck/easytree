@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "easytree"
-version = "1.0.1"
+version = "1.1.0"
 authors = [{name = "David Schenck", email = "david.schenck@outlook.com"}]
 description = "A recursive dot-styled defaultdict to read and write deeply-nested trees"
 readme = { file = "README.md", "content-type" = "text/markdown" }
