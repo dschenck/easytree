@@ -1160,3 +1160,157 @@ def test_copy_keeps_subclasses():
     for other in (group.copy(), copy.copy(group), copy.deepcopy(group)):
         assert type(other) is Group
         assert easytree.sealed(other)
+
+
+def test_get_ondefault():
+    calls = []
+
+    def ondefault(key):
+        calls.append(key)
+        return f"no {key}"
+
+    tree = easytree.dict({"name": "foo"})
+
+    assert tree.get("name", ondefault=ondefault) == "foo"
+    assert calls == []  # not called if the key exists
+
+    assert tree.get("age", ondefault=ondefault) == "no age"
+    assert calls == ["age"]
+    assert "age" not in tree  # the value is not stored
+
+
+def test_get_ondefault_receives_the_key_as_passed():
+    tree = easytree.dict({"friends": [{"name": "Bob"}]})
+    path = ["friends", 1, "name"]
+
+    assert tree.get(path, ondefault=lambda key: key) == path
+    assert path == ["friends", 1, "name"]
+    assert tree.get(["friends", 0, "name"], ondefault=lambda key: key) == "Bob"
+    assert tree.get([], ondefault=lambda key: key) == []
+
+
+def test_get_default_and_ondefault_are_exclusive():
+    tree = easytree.dict({"name": "foo"})
+
+    with pytest.raises(TypeError):
+        tree.get("name", "bar", ondefault=lambda key: "baz")
+    with pytest.raises(TypeError):
+        tree.get("missing", None, ondefault=lambda key: "baz")  # an explicit None counts
+    with pytest.raises(TypeError):
+        tree.get(["name"], 1, ondefault=lambda key: "baz")
+    with pytest.raises(TypeError):
+        tree.foo.get("missing", 1, ondefault=lambda key: "baz")
+
+    assert tree.get("missing") is None
+    assert tree.get("missing", None) is None
+    assert tree.get("missing", 0) == 0
+
+
+def test_get_ondefault_on_undefined():
+    tree = easytree.dict()
+
+    assert tree.a.b.get("c", ondefault=lambda key: key.upper()) == "C"
+    assert tree == {}  # read-only: no node was created
+
+    tree.a = {"c": 1}
+    node = tree.a
+    assert node.get("c", ondefault=lambda key: 1 / 0) == 1  # not called
+
+
+@pytest.mark.parametrize("state", [{}, {"frozen": True}, {"sealed": True}])
+def test_get_ondefault_on_frozen_and_sealed(state):
+    tree = easytree.dict({"name": "foo"}, **state)
+    assert tree.get("age", ondefault=lambda key: 0) == 0
+
+
+def test_setdefault_ondefault():
+    calls = []
+
+    def ondefault(key):
+        calls.append(key)
+        return {"id": key}
+
+    tree = easytree.dict({"a": 1})
+
+    assert tree.setdefault("a", ondefault=ondefault) == 1
+    assert calls == []  # not called if the key exists
+
+    value = tree.setdefault("b", ondefault=ondefault)
+    assert calls == ["b"]
+    assert value == {"id": "b"}
+    assert isinstance(value, easytree.dict)  # cast, as any value set in the tree
+    assert tree["b"] is value
+
+
+def test_setdefault_default_and_ondefault_are_exclusive():
+    tree = easytree.dict({"a": 1})
+
+    with pytest.raises(TypeError):
+        tree.setdefault("a", 2, ondefault=lambda key: 3)
+    with pytest.raises(TypeError):
+        tree.setdefault("b", None, ondefault=lambda key: 3)
+    with pytest.raises(TypeError):
+        easytree.dict().x.setdefault("b", None, ondefault=lambda key: 3)
+    assert tree == {"a": 1}
+
+
+def test_setdefault_without_default():
+    tree = easytree.dict()
+    assert tree.setdefault("a") is None
+    assert tree == {"a": None}
+    assert tree.setdefault("b", 0) == 0
+
+
+def test_setdefault_ondefault_is_not_called_if_it_cannot_set():
+    def ondefault(key):
+        raise AssertionError("should not be called")
+
+    with pytest.raises(AttributeError):
+        easytree.dict({"a": 1}, frozen=True).setdefault("b", ondefault=ondefault)
+    with pytest.raises(AttributeError):
+        easytree.dict({"a": 1}, sealed=True).setdefault("b", ondefault=ondefault)
+
+    # existing keys are returned as is, even if frozen or sealed
+    assert easytree.dict({"a": 1}, frozen=True).setdefault("a", ondefault=ondefault) == 1
+    assert easytree.dict({"a": 1}, sealed=True).setdefault("a", ondefault=ondefault) == 1
+
+
+def test_setdefault_ondefault_exception_leaves_the_tree_unchanged():
+    def ondefault(key):
+        raise ValueError(key)
+
+    tree = easytree.dict({"a": 1})
+    with pytest.raises(ValueError):
+        tree.setdefault("b", ondefault=ondefault)
+    with pytest.raises(ValueError):
+        tree.x.y.z.setdefault("b", ondefault=ondefault)
+    assert tree == {"a": 1}  # in particular, no empty node was created
+
+
+def test_setdefault_ondefault_on_undefined():
+    tree = easytree.dict()
+    value = tree.a.b.setdefault("c", ondefault=lambda key: [key])
+
+    assert tree == {"a": {"b": {"c": ["c"]}}}
+    assert isinstance(value, easytree.list)
+
+    # an undefined node which has been cast since then
+    tree = easytree.dict()
+    node = tree.a
+    tree.a = {"c": 1}
+    assert node.setdefault("c", ondefault=lambda key: 1 / 0) == 1
+    assert node.setdefault("d", ondefault=lambda key: 2) == 2
+    assert tree == {"a": {"c": 1, "d": 2}}
+
+    # an undefined node which has been cast as a list since then
+    tree = easytree.dict()
+    node = tree.a
+    tree.a = [1]
+    with pytest.raises(TypeError):
+        node.setdefault("c", ondefault=lambda key: 1 / 0)
+
+
+def test_unset_sentinel():
+    assert repr(easytree.types.unset) == "<unset>"
+    assert easytree.types.unset is easytree.types.unset
+    assert not hasattr(easytree, "Unset")  # not exported

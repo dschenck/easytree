@@ -32,6 +32,36 @@ def _is_dunder(key: Any) -> bool:
     return isinstance(key, str) and len(key) > 4 and key[:2] == key[-2:] == "__"
 
 
+class Unset:
+    """
+    Type of the :code:`unset` sentinel, which marks an argument that was not passed
+    (as opposed to an argument explicitly set to :code:`None`)
+    """
+
+    def __repr__(self) -> str:
+        return "<unset>"
+
+
+unset = Unset()
+
+
+def _check_defaults(method: str, default: Any, ondefault: Any) -> None:
+    """
+    Raises a TypeError if both :code:`default` and :code:`ondefault` are passed
+    """
+    if default is not unset and ondefault is not None:
+        raise TypeError(f"{method}() takes either 'default' or 'ondefault', not both")
+
+
+def _resolve_default(key: Any, default: Any, ondefault: Any) -> Any:
+    """
+    Returns the default value for the key, calling :code:`ondefault` only if it was passed
+    """
+    if ondefault is not None:
+        return ondefault(key)
+    return None if default is unset else default
+
+
 def cast(value: Any, *, sealed: bool = False, frozen: bool = False) -> Any:
     """
     Convert a value to an easytree object, when possible, based on its type.
@@ -743,7 +773,13 @@ class dict(builtins.dict):
         """
         self.__dict__.update(state)
 
-    def setdefault(self, key: Any, default: Any) -> Any:  # type: ignore[override]
+    def setdefault(  # type: ignore[override]
+        self,
+        key: Any,
+        default: Any = unset,
+        *,
+        ondefault: Optional[Callable[[Any], Any]] = None,
+    ) -> Any:
         """
         Insert key with a value of default if key is not in the dictionary.
 
@@ -754,24 +790,53 @@ class dict(builtins.dict):
         key : any
             the key
         default : any
-            the default value to insert if the key does not exist
+            the default value to insert if the key does not exist (None if neither
+            :code:`default` nor :code:`ondefault` is passed)
+        ondefault : callable, optional
+            a function which is given the key, and returns the default value to insert
+            if the key does not exist. It is only called if the key does not exist
+            (and if the dict is neither frozen nor sealed), and cannot be combined
+            with :code:`default`.
 
         Raises
         ------
+        TypeError
+            if both :code:`default` and :code:`ondefault` are passed
         AttributeError
             if the dict is frozen, or if the dict is sealed and the key does not exist in the dict
+
+        Example
+        -------
+        >>> tree = easytree.dict()
+        >>> tree.setdefault("name", ondefault=lambda key: key.upper())
+        'NAME'
+        >>> tree
+        {'name': 'NAME'}
+
+        Note
+        ----
+        If :code:`ondefault` raises an exception, the dict is left unchanged.
+        :code:`ondefault` must not modify the dict.
         """
+        _check_defaults("setdefault", default, ondefault)
         if key not in self:
             if self._frozen:
                 raise AttributeError(f"Cannot set '{key}' on frozen easytree.dict")
             if self._sealed and key not in self:
                 raise AttributeError(f"Cannot set '{key}' on sealed easytree.dict")
+            value = _resolve_default(key, default, ondefault)
             return super().setdefault(
-                key, cast(default, sealed=self._sealed, frozen=self._frozen)
+                key, cast(value, sealed=self._sealed, frozen=self._frozen)
             )
         return self[key]
 
-    def get(self, key: Any, default: Any = None) -> Any:  # type: ignore[override]
+    def get(  # type: ignore[override]
+        self,
+        key: Any,
+        default: Any = unset,
+        *,
+        ondefault: Optional[Callable[[Any], Any]] = None,
+    ) -> Any:
         """
         Get item by key, if it exists; otherwise, return default
 
@@ -781,10 +846,23 @@ class dict(builtins.dict):
         ----------
         key : hashable, list[hashable]
             the key (or path of keys)
+        default : any
+            the value to return if the key does not exist (None if neither
+            :code:`default` nor :code:`ondefault` is passed)
+        ondefault : callable, optional
+            a function which is given the key (or the path of keys exactly as it was
+            passed), and returns the value to return if the key does not exist.
+            It is only called if the key does not exist, and cannot be combined
+            with :code:`default`. The value is not stored in the dict.
 
         Returns
         -------
         value : any
+
+        Raises
+        ------
+        TypeError
+            if both :code:`default` and :code:`ondefault` are passed
 
         Example
         -------
@@ -799,22 +877,28 @@ class dict(builtins.dict):
         None
         >>> person.get(["friends",0,"avatar"],"N/A")
         'N/A'
+        >>> person.get("address", ondefault=lambda key: f"no {key}")
+        'no address'
         """
+        _check_defaults("get", default, ondefault)
         if isinstance(key, builtins.list):
             if len(key) == 0:
-                return default
+                return _resolve_default(key, default, ondefault)
 
             current = self
             for item in key:
                 try:
                     current = current[item]
                 except (KeyError, IndexError):
-                    return default
+                    return _resolve_default(key, default, ondefault)
                 if isinstance(current, undefined):
-                    return default
+                    return _resolve_default(key, default, ondefault)
             return current
 
-        return super().get(key, default)
+        value = super().get(key, unset)
+        if value is unset:
+            return _resolve_default(key, default, ondefault)
+        return value
 
     @classmethod
     def fromkeys(cls, keys: Iterable[Any], value: Any) -> dict:  # type: ignore[override]
@@ -1234,7 +1318,13 @@ class undefined:
             return dict().items()
         return self._parent[self._key].items()
 
-    def get(self, key: Any, default: Any = None) -> Any:
+    def get(
+        self,
+        key: Any,
+        default: Any = unset,
+        *,
+        ondefault: Optional[Callable[[Any], Any]] = None,
+    ) -> Any:
         """
         Return default value (read-only)
 
@@ -1244,14 +1334,29 @@ class undefined:
             the key to look-up
         default : any
             the default value if the key does not exist
-        """
-        if isinstance(self._parent, undefined):
-            return default
-        if isinstance(self._parent[self._key], undefined):
-            return default
-        return self._parent[self._key].get(key, default=default)
+        ondefault : callable, optional
+            a function which is given the key, and returns the default value
+            if the key does not exist (cannot be combined with :code:`default`)
 
-    def setdefault(self, key: Any, default: Any) -> Any:
+        Raises
+        ------
+        TypeError
+            if both :code:`default` and :code:`ondefault` are passed
+        """
+        _check_defaults("get", default, ondefault)
+        if isinstance(self._parent, undefined):
+            return _resolve_default(key, default, ondefault)
+        if isinstance(self._parent[self._key], undefined):
+            return _resolve_default(key, default, ondefault)
+        return self._parent[self._key].get(key, default, ondefault=ondefault)
+
+    def setdefault(
+        self,
+        key: Any,
+        default: Any = unset,
+        *,
+        ondefault: Optional[Callable[[Any], Any]] = None,
+    ) -> Any:
         """
         Cast as dict and insert default value at key
 
@@ -1261,8 +1366,25 @@ class undefined:
             the key to look-up
         default : any
             the default value if the key does not exist
+        ondefault : callable, optional
+            a function which is given the key, and returns the default value
+            if the key does not exist (cannot be combined with :code:`default`).
+            If the node has not been created yet, :code:`ondefault` is called
+            before any node is created, such that nothing is created if it raises.
+
+        Raises
+        ------
+        TypeError
+            if both :code:`default` and :code:`ondefault` are passed
         """
-        return self._cast(dict).setdefault(key, default=default)
+        _check_defaults("setdefault", default, ondefault)
+        if ondefault is not None and not self._frozen and not self._sealed:
+            node = None if isinstance(self._parent, undefined) else self._parent[self._key]
+            if isinstance(node, dict):
+                return node.setdefault(key, ondefault=ondefault)
+            if node is None or isinstance(node, undefined):
+                default, ondefault = ondefault(key), None
+        return self._cast(dict).setdefault(key, default, ondefault=ondefault)
 
     def update(self, other: Mapping[Any, Any]) -> None:
         """

@@ -159,6 +159,32 @@ The :code:`get` method of :code:`easytree.dict` is supercharged to query deeply-
 
 .. hint:: Normally, this would raise an error, as a list is not hashable. This means no collisions are possible between keys and such list queries.
 
+Default values
+--------------
+
+Both :code:`get` and :code:`setdefault` accept a :code:`default` value, or an :code:`ondefault` callable. The callable is given the key and returns the default value. It is only called if the key does not exist, which is useful when the default value is costly to compute.
+
+.. code-block:: 
+
+    >>> tree = easytree.dict()
+    >>> tree.get("name", ondefault=lambda key: key.upper())
+    'NAME'
+    >>> tree
+    {}
+    >>> tree.setdefault("name", ondefault=lambda key: key.upper())
+    'NAME'
+    >>> tree
+    {"name": "NAME"}
+    >>> tree.setdefault("name", ondefault=lambda key: 1 / 0)
+    'NAME'
+
+:code:`get` returns the default value without storing it, while :code:`setdefault` stores it in the tree (and returns the stored value). When :code:`get` is given a path of keys, the callable is given the whole path.
+
+.. note:: 
+    - :code:`default` and :code:`ondefault` cannot be combined (this raises a :code:`TypeError`, even if :code:`None` is passed as the default value). 
+    - If :code:`ondefault` raises an exception, the tree is left unchanged. 
+    - :code:`ondefault` should not modify the tree it is called on.
+
 Context manager
 ---------------
 
