@@ -55,6 +55,7 @@ Table of contents
    contents/getting-started
    contents/sealing-freezing
    contents/subclassing
+   contents/copying
    contents/comparison
    contents/API
    contents/changelog
