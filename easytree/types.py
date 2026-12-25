@@ -1208,7 +1208,10 @@ class undefined:
 
     def remove(self, x: Any) -> None:
         """
-        Cast as list and remove the first item from the list whose value is equal to x.
+        Remove the first item from the list whose value is equal to x.
+
+        If the node is undefined, there is no such item: a :code:`ValueError` is raised,
+        and the node is left undefined (it is not cast as a list).
 
         Parameters
         ----------
@@ -1226,6 +1229,10 @@ class undefined:
         ValueError
             if there is no such item
         """
+        if isinstance(self._parent, undefined):
+            raise ValueError(f"{x} is not in the undefined node")
+        if isinstance(self._parent[self._key], undefined):
+            raise ValueError(f"{x} is not in the undefined node")
         return self._cast(list).remove(x)
 
     def sort(
@@ -1392,17 +1399,24 @@ class undefined:
 
     def popitem(self) -> Tuple[Any, Any]:
         """
-        Cast as dict and remove and return the last item (key, value pair) inserted into the dictionary
+        Remove and return the last item (key, value pair) inserted into the dictionary
+
+        If the node is undefined, it is empty: a :code:`KeyError` is raised,
+        and the node is left undefined (it is not cast as a dict).
 
         Raises
         ------
         KeyError
-            if the dict is empty
+            if the dict is empty, or if the node is undefined
 
         AttributeError
             if the dict is frozen
             if the dict is sealed
         """
+        if isinstance(self._parent, undefined):
+            raise KeyError("popitem(): undefined node is empty")
+        if isinstance(self._parent[self._key], undefined):
+            raise KeyError("popitem(): undefined node is empty")
         return self._cast(dict).popitem()
 
     def pop(self, *args: Any) -> Any:

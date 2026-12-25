@@ -1364,7 +1364,7 @@ def test_undefined_pop_and_popitem():
 
     with pytest.raises(KeyError):
         tree.a.popitem()
-    assert tree == {"a": {}}
+    assert tree == {}
 
 
 def test_undefined_dict_methods_on_a_missing_node():
@@ -1431,15 +1431,12 @@ def test_undefined_list_methods_cast_the_node():
     assert all(isinstance(tree[key], easytree.list) for key in "abc")
 
 
-def test_undefined_sort_reverse_and_remove_cast_the_node():
+def test_undefined_sort_and_reverse_cast_the_node():
     tree = easytree.dict()
     tree.a.sort()
     tree.b.reverse()
     assert tree == {"a": [], "b": []}
     assert isinstance(tree.a, easytree.list)
-
-    with pytest.raises(ValueError):
-        tree.c.remove(1)
 
 
 def test_undefined_update_casts_the_node():
@@ -1462,3 +1459,36 @@ def test_utils_reject_trees_that_are_not_dicts_or_lists():
             function(1)
         with pytest.raises(TypeError):
             function((1, 2))
+
+
+def test_undefined_popitem_and_remove_do_not_create_the_node():
+    tree = easytree.dict()
+    with pytest.raises(KeyError):
+        tree.a.popitem()
+    with pytest.raises(KeyError):
+        tree.a.b.c.popitem()
+    with pytest.raises(ValueError):
+        tree.x.remove(1)
+    with pytest.raises(ValueError):
+        tree.x.y.z.remove(1)
+    assert tree == {}
+    assert repr(tree.a) == "<undefined 'a'>"
+
+
+def test_undefined_popitem_and_remove_on_a_node_defined_later():
+    tree = easytree.dict()
+    items, mapping = tree.items_, tree.mapping
+    tree.items_ = [1, 2, 1]
+    tree.mapping = {"x": 1, "y": 2}
+
+    items.remove(1)
+    assert tree.items_ == [2, 1]
+    with pytest.raises(ValueError):
+        items.remove(3)
+    assert mapping.popitem() == ("y", 2)
+    assert tree.mapping == {"x": 1}
+
+    with pytest.raises(TypeError):
+        items.popitem()
+    with pytest.raises(TypeError):
+        mapping.remove(1)

@@ -268,6 +268,18 @@ An :code:`undefined` node evaluates to :code:`False`.
     ...     print("address is missing")
     address is missing
 
+Methods which remove an item from a node, such as :code:`popitem` and :code:`remove`, do not cast an :code:`undefined` node: there is nothing to remove, so they raise an exception and leave the tree unchanged. 
+
+.. code-block:: 
+
+    >>> person = easytree.dict()
+    >>> person.address.popitem()
+    Traceback (most recent call last):
+      ...
+    KeyError: 'popitem(): undefined node is empty'
+    >>> person
+    {}
+
 Pitfalls
 --------
 By definition, and unless an easytree is sealed or frozen, reading an undefined attribute will not raise an exception. 
