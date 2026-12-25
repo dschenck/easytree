@@ -2,8 +2,8 @@ Changelog
 =====================================
 The source code is hosted and maintained on `github <https://github.com/dschenck/easytree/>`_.
 
-Unreleased
-----------
+Version 1.1.0 (2026-12-25)
+--------------------------
     - added an :code:`ondefault` argument to :code:`dict.get` and :code:`dict.setdefault`: a callable which is given the key and returns the default value, and which is only called if the key does not exist
     - the :code:`default` argument of :code:`dict.setdefault` is now optional (it defaults to :code:`None`), as with the builtin :code:`dict`
     - added type annotations and a :code:`py.typed` marker
