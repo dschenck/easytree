@@ -15,6 +15,10 @@ Documentation is hosted on [read the docs](https://easytree.readthedocs.io/en/la
 ```
 pip install easytree
 ```
+or, with [uv](https://docs.astral.sh/uv/)
+```
+uv add easytree
+```
 
 ## Quickstart 
 The outputs below are pretty-printed for readability.

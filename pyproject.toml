@@ -39,6 +39,9 @@ Changelog = "https://easytree.readthedocs.io/en/latest/contents/changelog.html"
 [project.optional-dependencies]
 test = ["pytest", "coverage"]
 
+[dependency-groups]
+dev = ["pytest", "coverage"]
+
 [tool.setuptools.dynamic]
 version = { attr = "easytree.__version__" }
 
