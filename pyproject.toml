@@ -41,3 +41,8 @@ include = ["easytree", "easytree.*"]
 
 [tool.setuptools.package-data]
 easytree = ["py.typed"]
+
+[tool.pytest.ini_options]
+# the test modules are not named test_*.py
+python_files = ["*.py"]
+testpaths = ["tests"]
