@@ -35,6 +35,11 @@ extensions = [
     "sphinx_inline_tabs",
 ]
 
+# Show default values as written in the source (e.g. :code:`unset`) rather than
+# their repr (e.g. :code:`<unset>`), which Sphinx cannot parse as Python: the whole
+# signature would then be displayed as raw text, including unresolved :code:`~typing.Any`
+autodoc_preserve_defaults = True
+
 # Add any paths that contain templates here, relative to this directory.
 templates_path = ["_templates"]
 
