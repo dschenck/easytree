@@ -1039,7 +1039,9 @@ def test_special_methods_are_not_keys():
 def test_copy_module_on_dict(state):
     import copy
 
-    tree = easytree.dict({"name": "foo", "address": {"city": "NY"}, "n": [1, 2]}, **state)
+    tree = easytree.dict(
+        {"name": "foo", "address": {"city": "NY"}, "n": [1, 2]}, **state
+    )
 
     shallow = copy.copy(tree)
     assert shallow == tree and shallow is not tree
@@ -1195,7 +1197,9 @@ def test_get_default_and_ondefault_are_exclusive():
     with pytest.raises(TypeError):
         tree.get("name", "bar", ondefault=lambda key: "baz")
     with pytest.raises(TypeError):
-        tree.get("missing", None, ondefault=lambda key: "baz")  # an explicit None counts
+        tree.get(
+            "missing", None, ondefault=lambda key: "baz"
+        )  # an explicit None counts
     with pytest.raises(TypeError):
         tree.get(["name"], 1, ondefault=lambda key: "baz")
     with pytest.raises(TypeError):
@@ -1271,8 +1275,12 @@ def test_setdefault_ondefault_is_not_called_if_it_cannot_set():
         easytree.dict({"a": 1}, sealed=True).setdefault("b", ondefault=ondefault)
 
     # existing keys are returned as is, even if frozen or sealed
-    assert easytree.dict({"a": 1}, frozen=True).setdefault("a", ondefault=ondefault) == 1
-    assert easytree.dict({"a": 1}, sealed=True).setdefault("a", ondefault=ondefault) == 1
+    assert (
+        easytree.dict({"a": 1}, frozen=True).setdefault("a", ondefault=ondefault) == 1
+    )
+    assert (
+        easytree.dict({"a": 1}, sealed=True).setdefault("a", ondefault=ondefault) == 1
+    )
 
 
 def test_setdefault_ondefault_exception_leaves_the_tree_unchanged():

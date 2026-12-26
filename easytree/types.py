@@ -682,13 +682,9 @@ class dict(builtins.dict):
             if the key does not exist
         """
         if self._frozen:
-            raise AttributeError(
-                f"cannot delete key '{key}' from frozen easytree.dict"
-            )
+            raise AttributeError(f"cannot delete key '{key}' from frozen easytree.dict")
         if self._sealed:
-            raise AttributeError(
-                f"cannot delete key '{key}' from sealed easytree.dict"
-            )
+            raise AttributeError(f"cannot delete key '{key}' from sealed easytree.dict")
         super().__delitem__(key)
 
     def clear(self) -> None:
@@ -802,7 +798,9 @@ class dict(builtins.dict):
         :code:`ondefault` must not modify the dict.
         """
         if default is not unset and ondefault is not None:
-            raise TypeError("setdefault() takes either 'default' or 'ondefault', not both")
+            raise TypeError(
+                "setdefault() takes either 'default' or 'ondefault', not both"
+            )
         if key not in self:
             if self._frozen:
                 raise AttributeError(f"Cannot set '{key}' on frozen easytree.dict")
@@ -1377,9 +1375,13 @@ class undefined:
             if both :code:`default` and :code:`ondefault` are passed
         """
         if default is not unset and ondefault is not None:
-            raise TypeError("setdefault() takes either 'default' or 'ondefault', not both")
+            raise TypeError(
+                "setdefault() takes either 'default' or 'ondefault', not both"
+            )
         if ondefault is not None and not self._frozen and not self._sealed:
-            node = None if isinstance(self._parent, undefined) else self._parent[self._key]
+            node = (
+                None if isinstance(self._parent, undefined) else self._parent[self._key]
+            )
             if isinstance(node, dict):
                 return node.setdefault(key, ondefault=ondefault)
             if node is None or isinstance(node, undefined):
