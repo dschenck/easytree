@@ -40,7 +40,10 @@ Changelog = "https://easytree.readthedocs.io/en/latest/contents/changelog.html"
 test = ["pytest", "coverage"]
 
 [dependency-groups]
-dev = ["pytest", "coverage"]
+test = ["pytest", "coverage"]
+# pinned: the formatting expected by CI depends on the ruff version
+lint = ["ruff==0.16.9"]
+dev = [{ include-group = "test" }, { include-group = "lint" }]
 
 [tool.setuptools.dynamic]
 version = { attr = "easytree.__version__" }
