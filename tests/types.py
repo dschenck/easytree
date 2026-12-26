@@ -932,8 +932,9 @@ def test_undefined_node_length_is_zero():
 
 def test_repr_undefined_node():
     x = easytree.dict()
-    repr(x.y) == "<undefined 'y' />"
-    repr(x.y.z) == "<undefined 'z' />"
+    assert repr(x.y) == "<undefined 'y'>"
+    assert repr(x.y.z) == "<undefined 'z'>"
+    assert x == {}
 
 
 def test_iterate_undefined_node():
