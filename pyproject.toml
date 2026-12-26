@@ -1,10 +1,10 @@
 [build-system]
-requires = ["setuptools>=42", "wheel"]
+requires = ["setuptools>=61"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "easytree"
-version = "1.1.0"
+dynamic = ["version"]
 authors = [{name = "David Schenck", email = "david.schenck@outlook.com"}]
 description = "A recursive dot-styled defaultdict to read and write deeply-nested trees"
 readme = { file = "README.md", "content-type" = "text/markdown" }
@@ -35,6 +35,12 @@ Documentation = "https://easytree.readthedocs.io/en/latest"
 Source = "https://github.com/dschenck/easytree"
 Issues = "https://github.com/dschenck/easytree/issues"
 Changelog = "https://easytree.readthedocs.io/en/latest/contents/changelog.html"
+
+[project.optional-dependencies]
+test = ["pytest", "coverage"]
+
+[tool.setuptools.dynamic]
+version = { attr = "easytree.__version__" }
 
 [tool.setuptools.packages.find]
 include = ["easytree", "easytree.*"]
