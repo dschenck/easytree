@@ -8,14 +8,36 @@ version = "1.1.0"
 authors = [{name = "David Schenck", email = "david.schenck@outlook.com"}]
 description = "A recursive dot-styled defaultdict to read and write deeply-nested trees"
 readme = { file = "README.md", "content-type" = "text/markdown" }
-urls = { "Homepage" = "https://easytree.readthedocs.io/en/latest" }
+keywords = ["dict", "defaultdict", "tree", "nested", "recursive", "dot notation", "json"]
 license = { file = "LICENSE" }
 requires-python = ">=3.8"
 classifiers = [
-    "Programming Language :: Python :: 3",
+    "Development Status :: 5 - Production/Stable",
+    "Intended Audience :: Developers",
     "License :: OSI Approved :: MIT License",
     "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.8",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+    "Typing :: Typed",
 ]
+
+[project.urls]
+Homepage = "https://easytree.readthedocs.io/en/latest"
+Documentation = "https://easytree.readthedocs.io/en/latest"
+Source = "https://github.com/dschenck/easytree"
+Issues = "https://github.com/dschenck/easytree/issues"
+Changelog = "https://easytree.readthedocs.io/en/latest/contents/changelog.html"
+
+[tool.setuptools.packages.find]
+include = ["easytree", "easytree.*"]
 
 [tool.setuptools.package-data]
 easytree = ["py.typed"]
