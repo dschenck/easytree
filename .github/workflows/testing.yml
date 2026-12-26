@@ -51,6 +51,7 @@ jobs:
           python-version: "3.13"
       - name: Check the formatting with ruff
         run: |
-          # pinned so that a new ruff release cannot change the expected formatting
-          python -m pip install ruff==0.16.9
+          # the ruff version is pinned in the "lint" dependency group of pyproject.toml
+          python -m pip install --upgrade pip
+          python -m pip install --group lint
           ruff format --check --diff .
