@@ -2,6 +2,11 @@ Changelog
 =====================================
 The source code is hosted and maintained on `github <https://github.com/dschenck/easytree/>`_.
 
+Unreleased
+----------
+    - fixed the wheel installing a top-level :code:`tests` package alongside :code:`easytree`
+    - added project URLs (source, documentation, issues, changelog), keywords and classifiers (supported Python versions, typed) to the package metadata
+
 Version 1.1.0 (2026-12-25)
 --------------------------
     - added an :code:`ondefault` argument to :code:`dict.get` and :code:`dict.setdefault`: a callable which is given the key and returns the default value, and which is only called if the key does not exist
