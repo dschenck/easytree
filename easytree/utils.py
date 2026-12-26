@@ -35,9 +35,7 @@ def frozen(tree: Union[dict, list]) -> bool:
     return tree._frozen
 
 
-def freeze(
-    tree: Union[builtins.dict, builtins.list]
-) -> Union[dict, list]:
+def freeze(tree: Union[builtins.dict, builtins.list]) -> Union[dict, list]:
     """
     Returns a frozen version of the tree
 
@@ -67,9 +65,7 @@ def freeze(
     return cast(tree, frozen=True)
 
 
-def unfreeze(
-    tree: Union[builtins.dict, builtins.list]
-) -> Union[dict, list]:
+def unfreeze(tree: Union[builtins.dict, builtins.list]) -> Union[dict, list]:
     """
     Returns an unfrozen version of the tree
 
@@ -123,9 +119,7 @@ def sealed(tree: Union[dict, list]) -> bool:
     return tree._sealed
 
 
-def seal(
-    tree: Union[builtins.dict, builtins.list]
-) -> Union[dict, list]:
+def seal(tree: Union[builtins.dict, builtins.list]) -> Union[dict, list]:
     """
     Returns a sealed version of the tree
 
@@ -155,9 +149,7 @@ def seal(
     return cast(tree, sealed=True)
 
 
-def unseal(
-    tree: Union[builtins.dict, builtins.list]
-) -> Union[dict, list]:
+def unseal(tree: Union[builtins.dict, builtins.list]) -> Union[dict, list]:
     """
     Returns an unsealed version of the tree
 

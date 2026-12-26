@@ -55,3 +55,7 @@ easytree = ["py.typed"]
 # the test modules are not named test_*.py
 python_files = ["*.py"]
 testpaths = ["tests"]
+
+[tool.ruff]
+# the oldest supported version
+target-version = "py38"

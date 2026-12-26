@@ -41,3 +41,16 @@ jobs:
         uses: codecov/codecov-action@v3
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
+
+  format:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Check the formatting with ruff
+        run: |
+          # pinned so that a new ruff release cannot change the expected formatting
+          python -m pip install ruff==0.16.9
+          ruff format --check --diff .
