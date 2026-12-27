@@ -55,3 +55,33 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install --group lint
           ruff format --check --diff .
+
+  typing:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Check the types with mypy
+        run: |
+          # the mypy version is pinned in the "lint" dependency group of pyproject.toml
+          python -m pip install --upgrade pip
+          python -m pip install --group lint
+          mypy easytree
+          # the oldest Python version supported by mypy
+          mypy --python-version 3.10 easytree
+
+  docs:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          # the version used by Read the Docs (see .readthedocs.yml)
+          python-version: "3.11"
+      - name: Build the documentation, treating warnings as errors
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r docs/requirements.txt
+          python -m sphinx -W -b html docs docs/_build

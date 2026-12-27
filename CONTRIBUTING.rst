@@ -21,7 +21,7 @@ The :code:`dev` group installs :code:`pytest`, :code:`coverage` and :code:`ruff`
 Checks
 ------
 
-Please run these before opening a pull request. The continuous integration runs the tests and checks the formatting; the typing and documentation checks are not automated yet.
+Please run these before opening a pull request: they are all run by the continuous integration. The versions of the tools are pinned (in the :code:`lint` group of :code:`pyproject.toml` for ruff and mypy, and in :code:`docs/requirements.txt` for Sphinx and its theme and extensions), so that a new release of a tool cannot make unrelated pull requests fail. To upgrade a tool, change its pin and fix what it reports in the same pull request.
 
 **Tests.** The test modules are in :code:`tests/` and are not named :code:`test_*.py` (the pytest configuration in :code:`pyproject.toml` takes care of that)
 ::
@@ -39,11 +39,15 @@ New behaviour needs tests, and so does a bug fix. The coverage of :code:`easytre
 
     ruff format .
 
-**Typing.** The package is typed (it ships :code:`py.typed`) and :code:`mypy easytree` should report no issue.
-
-**Documentation.** The documentation must build without any warning
+**Typing.** The package is typed (it ships :code:`py.typed`) and mypy should report no issue
 ::
 
+    mypy easytree
+
+**Documentation.** The documentation must build without any warning (the build on Read the Docs fails on warnings too)
+::
+
+    python -m pip install -r docs/requirements.txt
     python -m sphinx -W -b html docs docs/_build
 
 Code
