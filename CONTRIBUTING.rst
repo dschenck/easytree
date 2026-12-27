@@ -23,7 +23,7 @@ Checks
 
 Please run these before opening a pull request: they are all run by the continuous integration. The versions of the tools are pinned (in the :code:`lint` group of :code:`pyproject.toml` for ruff and mypy, and in :code:`docs/requirements.txt` for Sphinx and its theme and extensions), so that a new release of a tool cannot make unrelated pull requests fail. To upgrade a tool, change its pin and fix what it reports in the same pull request.
 
-**Tests.** The test modules are in :code:`tests/` and are not named :code:`test_*.py` (the pytest configuration in :code:`pyproject.toml` takes care of that)
+**Tests.** The tests are in :code:`tests/`: :code:`test_types.py` for :code:`easytree/types.py`, and :code:`test_utils.py` for :code:`easytree/utils.py`
 ::
 
     python -m pytest
