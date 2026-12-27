@@ -95,10 +95,8 @@ class list(builtins.list):
     ----------
     args : iterable, None
         an iterable of values
-
     sealed : bool
         True if list is sealed, False otherwise
-
     frozen : bool
         True if list is frozen, False otherwise
 
@@ -940,7 +938,6 @@ class dict(builtins.dict):
         ------
         KeyError
             if the dict is empty
-
         AttributeError
             if the dict is frozen
             if the dict is sealed
@@ -967,7 +964,6 @@ class dict(builtins.dict):
         ------
         KeyError
             if the given key does not exist, and no default value is given
-
         AttributeError
             if the dict is frozen, or if the dict is sealed
         """
@@ -1410,7 +1406,6 @@ class undefined:
         ------
         KeyError
             if the dict is empty, or if the node is undefined
-
         AttributeError
             if the dict is frozen
             if the dict is sealed
