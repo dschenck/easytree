@@ -10,8 +10,8 @@
 .. image:: https://readthedocs.org/projects/easytree/badge/?version=latest
    :target: https://easytree.readthedocs.io/en/latest/?badge=latest
 
-.. image:: https://img.shields.io/badge/code%20style-black-000000.svg
-   :target: https://github.com/psf/black
+.. image:: https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/format.json
+   :target: https://github.com/astral-sh/ruff
 
 .. image:: https://codecov.io/gh/dschenck/easytree/branch/main/graph/badge.svg?token=CPJXDL17CB 
    :target: https://codecov.io/gh/dschenck/easytree
