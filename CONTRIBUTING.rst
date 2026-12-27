@@ -28,7 +28,7 @@ Please run these before opening a pull request: they are all run by the continuo
 
     python -m pytest
 
-New behaviour needs tests, and so does a bug fix. The coverage of :code:`easytree` (with branches) is 100% and must stay so: the continuous integration fails below the threshold set in :code:`pyproject.toml`
+The examples of the README and of the documentation are tests as well (:code:`tests/test_docs.py`), and must keep working. New behaviour needs tests, and so does a bug fix. The coverage of :code:`easytree` (with branches) is 100% and must stay so: the continuous integration fails below the threshold set in :code:`pyproject.toml`
 ::
 
     coverage run -m pytest
@@ -64,7 +64,8 @@ Docstrings
 Docstrings use the `numpydoc <https://numpydoc.readthedocs.io/en/latest/format.html>`_ style (rendered by :code:`sphinx.ext.napoleon`), with the following conventions:
 
 - no blank line between the entries of a :code:`Parameters`, :code:`Returns` or :code:`Raises` section;
-- inline code is written with the :code:`:code:` role (not with single backticks).
+- inline code is written with the :code:`:code:` role (not with single backticks);
+- the examples (:code:`>>>`) are run by the tests: the outputs of a page may be pretty-printed (a Python value is compared to the actual one, so :code:`"` and :code:`'` do not matter), an example which raises is written with its traceback (:code:`Traceback (most recent call last):`, :code:`...`, then the exception), and an expression which returns a value shows it (e.g. :code:`append`).
 
 Changelog
 ---------

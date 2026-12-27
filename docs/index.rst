@@ -36,6 +36,7 @@ Or use a list method such as :code:`append` to dynamically cast a new node as a 
 
     >>> tree = easytree.dict()
     >>> tree.foo.bar.baz.append("Hello world!")
+    "Hello world!"
     >>> tree
     {
         "foo": {
