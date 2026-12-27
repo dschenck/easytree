@@ -104,3 +104,6 @@ You can subclass `easytree.dict` and `easytree.list` to add your own methods. If
 'Hello, my name is Sally'
 ```
 See the [documentation](https://easytree.readthedocs.io/en/latest/contents/subclassing.html) for a complete example.
+
+## Contributing
+See the [contributing guide](https://easytree.readthedocs.io/en/latest/contents/contributing.html) for how to set up the project, run the checks and release.
