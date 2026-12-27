@@ -1,4 +1,4 @@
-# This workflow will install Python dependencies, run tests and lint with a variety of Python versions
+# This workflow will install Python dependencies, run tests and lint with a variety of Python versions and systems
 # For more information see: https://help.github.com/actions/language-and-framework-guides/using-python-with-github-actions
 
 name: Run tests and coverage
@@ -19,11 +19,23 @@ concurrency:
 
 jobs:
   build:
-    runs-on: ubuntu-24.04
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        # the same shell on all the systems (git bash on Windows)
+        shell: bash
     strategy:
       fail-fast: false
       matrix:
+        os: [ubuntu-24.04]
         python-version: ["3.8", "3.9", "3.10", "3.11", "3.12", "3.13", "3.14"]
+        include:
+          # the oldest and the newest Python on Windows and macOS (Python 3.8 is not
+          # available for the Apple silicon runners)
+          - { os: windows-2025, python-version: "3.8" }
+          - { os: windows-2025, python-version: "3.14" }
+          - { os: macos-15, python-version: "3.10" }
+          - { os: macos-15, python-version: "3.14" }
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -52,6 +64,7 @@ jobs:
           coverage report
           coverage xml
       - name: Upload coverage reports to Codecov
+        if: matrix.os == 'ubuntu-24.04'
         uses: codecov/codecov-action@84b928902c8a96b3233d9019a0c1384c2a593d32 # v7.2.0
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
