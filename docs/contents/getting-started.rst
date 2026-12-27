@@ -70,6 +70,7 @@ Alternatively, using a list method such as :code:`append` dynamically *casts* th
     <undefined 'address'>
 
     >>> tree.address.country.append("United States")
+    "United States"
     >>> tree.address # now a dict
     {"country": ["United States"]}
 
@@ -108,6 +109,7 @@ Dictionaries assigned to an :code:`easytree.dict` or added to an :code:`easytree
 
     >>> friends = easytree.list()
     >>> friends.append({"firstname": "Alice"})
+    {"firstname": "Alice"}
     >>> isinstance(friends[0], easytree.dict)
     True
     >>> friends[0].address.country = "Netherlands"
@@ -152,6 +154,7 @@ The :code:`get` method of :code:`easytree.dict` is supercharged to query deeply-
 
     >>> profile = easytree.dict()
     >>> profile.friends.append({"name":"Bob", "address":{"country":"France"}})
+    {"name": "Bob", "address": {"country": "France"}}
     >>> profile.get(["friends", 0, "address", "country"])
     'France'
     >>> print(profile.get(["friends", 0, "address", "street"]))

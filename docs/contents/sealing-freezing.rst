@@ -24,6 +24,8 @@ Sealing a tree prevents the user from accidentally creating new nodes; it does a
     >>> person = easytree.dict({"name":"Bob", "address":{"city":"New York"}}, sealed=True)
     >>> person.name = "Alice" # you can still edit leaf values
     >>> person.adress.city    # typo spelling address
+    Traceback (most recent call last):
+      ...
     AttributeError: sealed easytree.dict has no attribute 'adress'
 
 
@@ -39,6 +41,8 @@ Freezing a tree prevents the user from accidentally creating new nodes or changi
 
     >>> person = easytree.dict({"name":"Bob", "address":{"city":"New York"}}, frozen=True)
     >>> person.address.city = "Los Angeles"
+    Traceback (most recent call last):
+      ...
     AttributeError: cannot set attribute 'city' on frozen easytree.dict
 
 You can :code:`freeze` and :code:`unfreeze` a tree with the dedicated root-level functions. These functions are not in-place: they return a frozen (or unfrozen) version of the tree, leaving the original tree untouched.
@@ -46,4 +50,6 @@ You can :code:`freeze` and :code:`unfreeze` a tree with the dedicated root-level
 
     >>> person = easytree.freeze({"name":"Bob", "address":{"city":"New York"}})
     >>> person.address.city = "Los Angeles"
+    Traceback (most recent call last):
+      ...
     AttributeError: cannot set attribute 'city' on frozen easytree.dict

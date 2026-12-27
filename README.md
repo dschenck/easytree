@@ -41,8 +41,10 @@ Creating trees that combine both list and dict nodes is easy
 ```python
 >>> friends = easytree.list()
 >>> friends.append({"firstname":"Alice"})
+{"firstname": "Alice"}
 >>> friends[0].address.country = "Netherlands"
 >>> friends[0]["interests"].append("science")
+"science"
 >>> friends
 [
     {
@@ -84,10 +86,14 @@ Reading a missing key on an `easytree.dict` never raises an error, which makes t
 >>> person = easytree.dict({"name":"Bob", "address":{"city":"New York"}}, sealed=True)
 >>> person.name = "Alice"   # editing an existing value is allowed
 >>> person.adress.city      # typo
+Traceback (most recent call last):
+  ...
 AttributeError: sealed easytree.dict has no attribute 'adress'
 
 >>> person = easytree.freeze(person)
 >>> person.address.city = "Los Angeles"
+Traceback (most recent call last):
+  ...
 AttributeError: cannot set attribute 'city' on frozen easytree.dict
 ```
 Use `easytree.seal`, `easytree.unseal`, `easytree.freeze` and `easytree.unfreeze` to return a sealed, unsealed, frozen or unfrozen version of a tree, and `easytree.sealed` and `easytree.frozen` to check its state. 
