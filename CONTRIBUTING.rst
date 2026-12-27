@@ -1,0 +1,77 @@
+Contributing
+============
+
+Contributions are welcome: bug reports, fixes, documentation and tests. For anything that adds or changes functionality, please open an issue first so that it can be discussed.
+
+Setting up
+----------
+
+Fork and clone the repository, then install the package in editable mode with the development dependencies, with `uv <https://docs.astral.sh/uv/>`_
+::
+
+    uv sync
+
+or with pip (version 25.1 or later)
+::
+
+    python -m pip install -e . --group dev
+
+The :code:`dev` group installs :code:`pytest`, :code:`coverage` and :code:`ruff` (pinned, see below). The documentation dependencies are listed in :code:`docs/requirements.txt`.
+
+Checks
+------
+
+Please run these before opening a pull request. The continuous integration runs the tests and checks the formatting; the typing and documentation checks are not automated yet.
+
+**Tests.** The test modules are in :code:`tests/` and are not named :code:`test_*.py` (the pytest configuration in :code:`pyproject.toml` takes care of that)
+::
+
+    python -m pytest
+
+New behaviour needs tests, and so does a bug fix. The coverage of :code:`easytree` is currently 100%
+::
+
+    coverage run --branch --source=easytree -m pytest
+    coverage report -m
+
+**Formatting.** The code is formatted with `ruff <https://docs.astral.sh/ruff/>`_ (default settings, targeting Python 3.8). The version is pinned in the :code:`lint` dependency group, as the formatting depends on it
+::
+
+    ruff format .
+
+**Typing.** The package is typed (it ships :code:`py.typed`) and :code:`mypy easytree` should report no issue.
+
+**Documentation.** The documentation must build without any warning
+::
+
+    python -m sphinx -W -b html docs docs/_build
+
+Code
+----
+
+- The package supports Python 3.8 to 3.14. Do not use syntax or standard library features that are more recent than 3.8.
+- :code:`easytree.dict` and :code:`easytree.list` shadow the builtins inside :code:`easytree/types.py`: refer to the builtins as :code:`builtins.dict` and :code:`builtins.list` there.
+- Modules use :code:`from __future__ import annotations`, and all public functions and methods are annotated.
+- The package has no dependencies.
+
+Docstrings
+----------
+
+Docstrings use the `numpydoc <https://numpydoc.readthedocs.io/en/latest/format.html>`_ style (rendered by :code:`sphinx.ext.napoleon`), with the following conventions:
+
+- no blank line between the entries of a :code:`Parameters`, :code:`Returns` or :code:`Raises` section;
+- inline code is written with the :code:`:code:` role (not with single backticks).
+
+Changelog
+---------
+
+Add a line to the :code:`Unreleased` section at the top of :code:`docs/contents/changelog.rst` for every change which is visible to users: new functionality, fixes, changes in behaviour. Documentation, test and tooling changes do not need an entry.
+
+Releasing
+---------
+
+For maintainers.
+
+1. In a pull request, change :code:`__version__` in :code:`easytree/__init__.py` (the only place where the version is defined), and rename the :code:`Unreleased` heading of the changelog to the version and its date, e.g. :code:`Version 1.1.0 (2026-12-25)`. New functionality bumps the minor version, fixes bump the patch version.
+2. Once merged, publish a GitHub release from :code:`main`, with the tag :code:`vX.Y.Z` and the title :code:`Version X.Y.Z`. The notes are the changelog entries of the version.
+3. Publishing the release runs the *Upload Python Package* workflow, which builds the package and uploads it to PyPI. Check that the workflow succeeded and that the new version is listed on PyPI.
