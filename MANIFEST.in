@@ -1,0 +1,5 @@
+include LICENSE CONTRIBUTING.rst
+graft tests
+graft docs
+prune docs/_build
+global-exclude __pycache__ *.py[cod]
