@@ -62,3 +62,11 @@ testpaths = ["tests"]
 [tool.ruff]
 # the oldest supported version
 target-version = "py38"
+
+[tool.coverage.run]
+branch = true
+source = ["easytree"]
+
+[tool.coverage.report]
+fail_under = 100
+show_missing = true

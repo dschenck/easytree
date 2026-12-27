@@ -28,11 +28,11 @@ Please run these before opening a pull request: they are all run by the continuo
 
     python -m pytest
 
-New behaviour needs tests, and so does a bug fix. The coverage of :code:`easytree` is currently 100%
+New behaviour needs tests, and so does a bug fix. The coverage of :code:`easytree` (with branches) is 100% and must stay so: the continuous integration fails below the threshold set in :code:`pyproject.toml`
 ::
 
-    coverage run --branch --source=easytree -m pytest
-    coverage report -m
+    coverage run -m pytest
+    coverage report
 
 **Formatting.** The code is formatted with `ruff <https://docs.astral.sh/ruff/>`_ (default settings, targeting Python 3.8). The version is pinned in the :code:`lint` dependency group, as the formatting depends on it
 ::
@@ -78,4 +78,6 @@ For maintainers.
 
 1. In a pull request, change :code:`__version__` in :code:`easytree/__init__.py` (the only place where the version is defined), and rename the :code:`Unreleased` heading of the changelog to the version and its date, e.g. :code:`Version 1.1.0 (2026-12-25)`. New functionality bumps the minor version, fixes bump the patch version.
 2. Once merged, publish a GitHub release from :code:`main`, with the tag :code:`vX.Y.Z` and the title :code:`Version X.Y.Z`. The notes are the changelog entries of the version.
-3. Publishing the release runs the *Upload Python Package* workflow, which builds the package and uploads it to PyPI. Check that the workflow succeeded and that the new version is listed on PyPI.
+3. Publishing the release runs the *Upload Python Package* workflow. It checks that the tag matches :code:`__version__`, builds the package, checks its metadata, runs the tests against the built wheel, and only then uploads it to PyPI. Check that the workflow succeeded and that the new version is listed on PyPI.
+
+The GitHub actions and the documentation tools are kept up to date by Dependabot.

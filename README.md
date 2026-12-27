@@ -3,7 +3,7 @@
 [![tests and coverage](https://github.com/dschenck/easytree/actions/workflows/testing.yml/badge.svg?branch=main)](https://github.com/dschenck/easytree/actions/workflows/testing.yml)
 [![PyPI version](https://badge.fury.io/py/easytree.svg)](https://badge.fury.io/py/easytree) 
 [![Documentation Status](https://readthedocs.org/projects/easytree/badge/?version=latest)](https://easytree.readthedocs.io/en/latest/?badge=latest) 
-[![Code style: black](https://img.shields.io/badge/code%20style-black-000000.svg)](https://github.com/psf/black)
+[![Code style: ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/format.json)](https://github.com/astral-sh/ruff)
 [![Coverage](https://codecov.io/gh/dschenck/easytree/branch/main/graph/badge.svg?token=CPJXDL17CB )](https://codecov.io/gh/dschenck/easytree)
 
 A recursive dot-styled defaultdict to read and write deeply-nested trees
