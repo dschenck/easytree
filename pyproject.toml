@@ -41,8 +41,8 @@ test = ["pytest", "coverage"]
 
 [dependency-groups]
 test = ["pytest", "coverage"]
-# pinned: the formatting expected by CI depends on the ruff version
-lint = ["ruff==0.16.9"]
+# pinned: the formatting and the typing issues reported depend on the versions
+lint = ["ruff==0.16.9", "mypy==2.3.1"]
 dev = [{ include-group = "test" }, { include-group = "lint" }]
 
 [tool.setuptools.dynamic]
