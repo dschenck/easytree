@@ -1,4 +1,4 @@
-include LICENSE CONTRIBUTING.rst
+include LICENSE CONTRIBUTING.rst SECURITY.md
 graft tests
 graft docs
 prune docs/_build

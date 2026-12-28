@@ -1,7 +1,7 @@
 Contributing
 ============
 
-Contributions are welcome: bug reports, fixes, documentation and tests. For anything that adds or changes functionality, please open an issue first so that it can be discussed.
+Contributions are welcome: bug reports, fixes, documentation and tests. For anything that adds or changes functionality, please open an issue first so that it can be discussed. To report a security vulnerability, please do not open an issue: follow the `security policy <https://github.com/dschenck/easytree/blob/main/SECURITY.md>`_.
 
 Setting up
 ----------
