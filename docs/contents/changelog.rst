@@ -2,10 +2,11 @@ Changelog
 =====================================
 The source code is hosted and maintained on `github <https://github.com/dschenck/easytree/>`_.
 
-Unreleased
-----------
+Version 1.1.1 (2026-12-28)
+--------------------------
     - fixed the wheel installing a top-level :code:`tests` package alongside :code:`easytree`
     - added project URLs (source, documentation, issues, changelog), keywords and classifiers (supported Python versions, typed) to the package metadata
+    - the sdist now includes the tests, the documentation sources, the contributing guide and the license
 
 Version 1.1.0 (2026-12-25)
 --------------------------
