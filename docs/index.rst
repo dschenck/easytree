@@ -59,7 +59,7 @@ Table of contents
    contents/sealing-freezing
    contents/subclassing
    contents/copying
-   contents/contributing
    contents/comparison
    contents/API
+   contents/contributing
    contents/changelog
